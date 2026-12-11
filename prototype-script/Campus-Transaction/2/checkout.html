@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>确认支付 — Vintage</title><link rel="stylesheet" href="style.css"></head><body>
+<script src="common.js"></script><div id="root" class="order-container"></div>
+<script>const i=ITEMS[0];
+$('#root').innerHTML=`<h3 class="text-center">支付宝沙箱支付</h3><h4 class="text-center">订单摘要</h4>
+<div class="paper"><div class="purchase"><div class="purchase-img"><img src="${i.imgs[0]}" alt="" onerror="this.remove()"></div><div style="flex:1"><div>${i.t}</div><div style="color:rgba(0,0,0,.54);font-size:.875rem">${i.cond} · 订单号 202612090001</div></div><div style="text-align:right;font-size:1.5rem">¥2600.00</div></div></div>
+<h4 class="text-center">卖家信息</h4><div class="paper"><div class="seller-row">${avatar(i.seller,75)}<div class="seller-info-main" style="margin-left:15px"><h4>${i.seller}</h4><div class="field">${mi('diamond')}<div>信用分 ${i.cred} · 成交 ${i.deals} 单 · 已实名认证</div></div><div class="field">${mi('pin')}<div>${i.loc}</div></div></div></div></div>
+<p class="text-center" style="color:rgba(0,0,0,.54);font-size:.875rem">真实环境将跳转至后端返回的支付宝收银台</p>
+<div class="go-back" style="margin-top:30px"><a class="btn-outlined longbtn fill" href="order.html">模拟支付成功</a><p class="questions"></p><a class="btn-outlined longbtn" href="order.html">暂不支付，返回订单</a></div>`;
+document.querySelectorAll('.field svg').forEach(s=>{s.style.cssText='width:20px;height:20px;fill:currentColor;padding-right:2vh;box-sizing:content-box'})</script></body></html>

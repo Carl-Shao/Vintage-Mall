@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · 校园闲置</title><link rel="stylesheet" href="style.css">
+<style>body{padding:0;min-height:100vh}.sp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);min-height:100vh}
+.vis{background:var(--blue);color:#fff;padding:44px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.vis .brand b{background:#fff;color:var(--blue)}.vis h2{font-size:42px;line-height:1.18;font-weight:800;letter-spacing:-.02em;margin:44px 0 12px;max-width:11em}.vis>p{font-size:17px;opacity:.88;max-width:26em}
+.col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:34px 0 28px;max-width:560px}.col .t{position:relative;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.18);aspect-ratio:3/4;box-shadow:0 10px 24px rgba(3,30,90,.28)}.col .t:nth-child(2){margin-top:28px}.col .t:nth-child(3){margin-top:56px}
+.col img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.col .p{position:absolute;left:8px;bottom:8px;background:#fff;color:var(--ink);font-family:var(--num);font-weight:800;font-size:14px;padding:2px 10px;border-radius:6px}.col .p s{color:var(--ink2);font-weight:600;font-size:11px;margin-left:5px}
+.tr{display:grid;gap:12px;margin-top:auto}.tr div{display:flex;gap:12px;align-items:center;font-size:15px}.tr i{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.fm{display:grid;place-items:center;padding:32px;background:#fff}.fm>div{width:min(380px,100%)}.fm h1{font-size:30px;font-weight:800;letter-spacing:-.02em}.fm .sub{color:var(--ink2);margin:6px 0 22px}
+.sg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:6px}.sg button{border:0;background:none;border-radius:8px;padding:10px;font-weight:700;color:var(--ink2)}.sg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.fd{position:relative;margin-top:12px}.fd>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink2);width:19px;height:19px}.fd .in{padding:13px 14px 13px 44px;font-size:16px;border-radius:10px;background:var(--bg);border-color:transparent}.fd .in:focus{background:#fff;border-color:var(--blue)}
+.fd .rt{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font-weight:700;padding:8px;font-size:14px}.fd .rt:disabled{color:var(--ink2)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ag{display:flex;gap:8px;font-size:13px;color:var(--ink2);margin:14px 0;align-items:flex-start}.ag input{accent-color:var(--blue);margin-top:3px}.ag a,.fg{color:var(--blue)}
+.go{width:100%;margin-top:6px;font-size:16px;padding:14px;border-radius:10px}.or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px;margin:20px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.sw{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:600;display:flex;gap:8px;justify-content:center;align-items:center}.sw:hover{background:var(--bg)}
+.ft{text-align:center;color:var(--ink2);font-size:12px;margin-top:26px}
+@media(max-width:900px){.sp{grid-template-columns:1fr}.vis{display:none}.fm{align-items:start;padding-top:48px}}</style></head><body>
+<div class="sp"><section class="vis"><a class="brand" href="index.html"><b>闲</b><span>校园闲置</span></a><h2>毕业季不扔东西，换给需要的同学</h2><p>只在本校学生之间交易。学号认证、支付宝担保，面交或邮寄都可以。</p>
+<div class="col" id="col"></div><div class="tr" id="tr"></div></section>
+<section class="fm"><div><h1 id="ti">欢迎回来</h1><p class="sub" id="su">登录后查看订单、收藏和消息</p>
+<div class="sg"><button class="on" id="a">登录</button><button id="b">注册</button></div>
+<form id="login"><div class="fd" id="f1"></div><div class="fd" id="f2"></div><div style="text-align:right;margin:10px 0 14px"><a href="#" class="fg sm">忘记密码？</a></div><button class="btn pri go">登录</button></form>
+<form id="reg" style="display:none"><div class="fd" id="r1"></div><div class="fd" id="r2"></div><div class="two2"><div class="fd" id="r3"></div><div class="fd" id="r4"></div></div><div class="fd" id="r5"></div>
+<label class="ag"><input type="checkbox" required><span>我已阅读并同意<a href="#">《用户协议》</a>和<a href="#">《交易安全须知》</a></span></label><button class="btn pri go">注册并登录</button></form>
+<div class="or">或</div><button class="sw" onclick="toast('跳转学校统一身份认证')"></button><p class="ft">校园闲置 © 2026 · 仅限本校学生使用</p></div></section></div><div class="toast" id="toast"></div>
+<script src="common.js"></script><script>
+$('.sw').innerHTML=ic('shield')+'使用学校统一身份认证';
+const fld=(id,i,ph,t='text',x='')=>$('#'+id).innerHTML=`${ic(i)}<input class="in" type="${t}" placeholder="${ph}" required ${x}>`;
+fld('f1','user','手机号 / 学号');fld('f2','shield','密码','password');fld('r1','phone','手机号','tel','pattern="1\\d{10}"');
+$('#r2').innerHTML=`${ic('chat')}<input class="in" placeholder="短信验证码" required><button type="button" class="rt" id="sms">获取验证码</button>`;
+fld('r3','book','学号');fld('r4','user','昵称');fld('r5','shield','设置密码（至少 6 位）','password','minlength="6"');
+$('#col').innerHTML=[[1,'¥2600','¥4399'],[9,'¥2980','¥5600'],[2,'¥68','¥210']].map(([n,p,o])=>`<div class="t"><img src="${ITEMS[n-1].imgs[0]}" alt="" onerror="this.remove()"><span class="p">${p}<s>${o}</s></span></div>`).join('');
+$('#tr').innerHTML=[['check','学号实名认证，每个账号对应一名在校学生'],['shield','支付宝担保交易，不满意可申请退款'],['pin','校内面交，约在图书馆、宿舍楼下']].map(([i,t])=>`<div><i>${ic(i)}</i>${t}</div>`).join('');
+const sw=l=>{a.classList.toggle('on',l);b.classList.toggle('on',!l);login.style.display=l?'':'none';reg.style.display=l?'none':'';ti.textContent=l?'欢迎回来':'创建账号';su.textContent=l?'登录后查看订单、收藏和消息':'用手机号注册，学号用于校园身份认证'};a.onclick=()=>sw(1);b.onclick=()=>sw(0);
+login.onsubmit=reg.onsubmit=e=>{e.preventDefault();toast(e.target==login?'登录成功':'注册成功');setTimeout(()=>location.href='index.html',600)};
+sms.onclick=()=>{let n=60;sms.disabled=true;const t=setInterval(()=>{sms.textContent=--n+'s 后重发';if(!n){clearInterval(t);sms.disabled=false;sms.textContent='获取验证码'}},1000);toast('验证码已发送')}</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>校园换 · 首页</title><link rel="stylesheet" href="style.css">
+<style>.hero{background:linear-gradient(135deg,#fff 0%,#eaf2ff 60%,#dfeaff 100%);border-radius:28px;padding:56px 48px;margin:24px 0;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hero h1{font-size:42px;line-height:1.15;font-weight:700}.hero p{color:var(--ink2);margin-top:12px;font-size:17px}.hero .tagbig{background:#fff;color:var(--accent);font-weight:600;padding:12px 22px;border-radius:999px;box-shadow:0 4px 16px rgba(0,113,227,.15);white-space:nowrap}
+.filter{padding:12px 24px}.filter dl{display:flex;gap:14px;align-items:baseline;margin:12px 0}.filter dt{width:64px;color:var(--mute);flex:none}
+.sort{display:flex;gap:18px;margin:20px 0 14px}.sort button{background:none;border:0;cursor:pointer;color:var(--ink2);padding:2px 0}.sort button.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+.pr input{width:80px;padding:4px 8px}</style></head><body>
+<div class="wrap"><section class="hero"><div><h1>毕业季，让闲置换个主人。</h1><p>同校同学面对面交易，支付宝担保，不满意可退款</p></div><div class="tagbig">教材 ¥68 起</div></section>
+<section class="card filter"><dl><dt>分类</dt><dd class="chips" id="cat"></dd></dl><dl><dt>成色</dt><dd class="chips" id="cond"></dd></dl>
+<dl><dt>交易方式</dt><dd class="chips" id="way"></dd></dl><dl><dt>价格</dt><dd class="row pr"><input class="in" id="pmin" placeholder="最低" type="number"> — <input class="in" id="pmax" placeholder="最高" type="number"><button class="btn sm dark" id="ok">确定</button></dd></dl></section>
+<div class="sort" id="sort"></div><div class="grid" id="list"></div><p class="foot">没有更多了，去<a href="publish.html" style="text-decoration:underline">发布一件闲置</a></p></div>
+<script src="common.js"></script><script>header('index');
+const F={cat:'全部',cond:'全部',way:'全部',sort:'最新'};
+const opts={cat:['全部','数码','书籍','生活','服饰','运动','其他'],cond:['全部','全新','95新','9成新','8成新'],way:['全部','面交','邮寄']};
+for(const k in opts){$('#'+k).innerHTML=opts[k].map(o=>`<button class="chip ${F[k]==o?'on':''}" data-k="${k}">${o}</button>`).join('')}
+$('#sort').innerHTML=['最新','价格↑','价格↓','热度'].map(s=>`<button data-s="${s}" class="${s=='最新'?'on':''}">${s}</button>`).join('');
+const q=new URLSearchParams(location.search).get('q')||'';
+function render(){let a=ITEMS.filter(i=>(F.cat=='全部'||i.cat==F.cat)&&(F.cond=='全部'||i.cond==F.cond)&&(F.way=='全部'||i.way.includes(F.way))&&i.t.includes(q)&&(!$('#pmin').value||i.price>=+$('#pmin').value)&&(!$('#pmax').value||i.price<=+$('#pmax').value));
+if(F.sort=='价格↑')a.sort((x,y)=>x.price-y.price);if(F.sort=='价格↓')a.sort((x,y)=>y.price-x.price);if(F.sort=='热度')a.sort((x,y)=>y.views-x.views);
+$('#list').innerHTML=a.map(card).join('')||'<p class="mute">没有符合条件的商品，试试放宽筛选</p>'}
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){F[c.dataset.k]=c.textContent;$$('[data-k="'+c.dataset.k+'"]').forEach(x=>x.classList.toggle('on',x==c));render()}
+const s=e.target.closest('[data-s]');if(s){F.sort=s.dataset.s;$$('[data-s]').forEach(x=>x.classList.toggle('on',x==s));render()}});$('#ok').onclick=render;render()</script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>发布闲置</title><link rel="stylesheet" href="style.css">
+<style>.box{max-width:720px;margin:24px auto}.up{display:grid;grid-template-columns:repeat(auto-fill,96px);gap:10px}.up div{width:96px;height:96px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mute);cursor:pointer;font-size:12px;text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.err{color:var(--red);font-size:13px;min-height:18px}label.ck{margin-right:18px;cursor:pointer}</style></head><body>
+<div class="wrap"><form class="card box" id="f"><h2>发布闲置</h2><p class="mute">拍清楚、写实话，好评更多、卖得更快</p>
+<label class="f">图片（最多9张，首张为封面）</label><div class="up"><div>＋<br>上传图片</div></div>
+<label class="f">标题</label><input class="in" name="t" maxlength="40" placeholder="品牌 型号 关键卖点" required>
+<div class="g2"><div><label class="f">分类</label><select class="in" name="cat"><option>数码</option><option>书籍</option><option>生活</option><option>服饰</option><option>运动</option><option>其他</option></select></div>
+<div><label class="f">成色</label><select class="in" name="cond"><option>全新</option><option>95新</option><option>9成新</option><option>8成新</option><option>7成新及以下</option></select></div>
+<div><label class="f">原价（元）</label><input class="in" type="number" name="old" min="0" required></div><div><label class="f">现价（元）</label><input class="in" type="number" name="price" min="0" required></div></div>
+<p class="err" id="e">发布后现价需低于原价；成交后成交价不可修改</p>
+<label class="f">交易方式（可多选）</label><label class="ck"><input type="checkbox" name="w" value="面交" checked> 面交</label><label class="ck"><input type="checkbox" name="w" value="邮寄"> 邮寄</label>
+<div id="locbox"><label class="f">面交地点</label><select class="in"><option>图书馆门口</option><option>东区宿舍楼下</option><option>南门</option><option>食堂一楼</option></select></div>
+<label class="f">描述</label><textarea class="in" rows="5" placeholder="购买时间、使用情况、瑕疵、配件…"></textarea>
+<div class="row mt sp"><span class="mute" style="font-size:12px">频繁下架重发会被限制发布</span><button class="btn pri">发布</button></div></form></div>
+<script src="common.js"></script><script>header('publish');
+const f=$('#f');f.onsubmit=e=>{e.preventDefault();if(+f.price.value>=+f.old.value)return $('#e').textContent='现价需低于原价';if(![...f.w].some(x=>x.checked))return $('#e').textContent='至少选择一种交易方式';toast('发布成功');setTimeout(()=>location.href='detail.html?id=1',700)};
+f.w.forEach(c=>c.onchange=()=>$('#locbox').style.display=f.w[0].checked?'':'none')</script></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vintage — 首页</title><link rel="stylesheet" href="style.css"></head><body>
+<script src="common.js"></script><script>header('index')</script>
+<div class="home-container"><div class="home-header" id="lg"></div>
+<div class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24" id="si"></svg><input id="q" class="search-bar" type="text" placeholder="输入关键词搜索闲置物品…" autocomplete="off"></div>
+<div id="categories"></div><p class="safe-note">实名认证用户 · 平台担保交易 — 请使用平台支付宝担保付款，不要私下转账；面交请选人多的公共场所</p>
+<div><div class="grid-title"><h4 id="ttl">今日推荐</h4><div class="filter-box"><span id="fx" style="display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap"><span id="sn">最新发布</span><span id="fi"></span></span>
+<div class="fpanel" id="fp" onclick="event.stopPropagation()"><div><label>排序</label><select class="in" id="sort"><option value="new">最新发布</option><option value="pa">价格：从低到高</option><option value="pd">价格：从高到低</option><option value="hot">热度：最多人看</option></select></div>
+<div><label>成色</label><select class="in" id="cond"><option value="">全部成色</option><option>全新</option><option>95新</option><option>9成新</option><option>8成新</option></select></div>
+<div><label>价格（元）</label><div class="pr2"><input class="in" id="pmin" type="number" min="0" placeholder="最低"> — <input class="in" id="pmax" type="number" min="0" placeholder="最高"></div></div>
+<div><label>交易方式</label><select class="in" id="way"><option value="">全部</option><option>面交</option><option>邮寄</option></select></div><button class="btn-outlined longbtn" id="rs">清除筛选</button></div></div></div>
+<div id="grid" class="grid-container"></div><div id="pagination" class="pagination"></div></div></div>
+<a class="fab-circle" href="publish.html" title="发布新商品" id="fb"></a>
+<script>
+$('#lg').innerHTML=LOGO;$('#si').innerHTML='<path d="'+MI.search+'"/>';$('#fi').innerHTML=mi('filter');$('#fb').innerHTML=mi('plus');
+let cat='全部',page=1,q=new URLSearchParams(location.search).get('q')||'';const PS=9,SN={new:'最新发布',pa:'价格从低到高',pd:'价格从高到低',hot:'热度最高'};$('#q').value=q;
+const cb=n=>`<span class="cat-wrap"><button class="btn-outlined category-btn" data-c="${n}">${n}</button></span>`;
+$('#categories').innerHTML=`<div class="categories-row">${CATS.slice(0,6).map(c=>cb(c[0])).join('')}</div><div class="categories-row">${CATS.slice(6).map(c=>cb(c[0])).join('')}</div>`;
+function render(){const lo=+$('#pmin').value||0,hi=+$('#pmax').value||1e9;
+let a=ITEMS.filter(i=>(cat=='全部'||i.cat==cat)&&(!$('#cond').value||i.cond==$('#cond').value)&&(!$('#way').value||i.way.includes($('#way').value))&&i.price>=lo&&i.price<=hi&&(i.t+i.cat).includes(q));
+const s=$('#sort').value;if(s=='pa')a.sort((x,y)=>x.price-y.price);if(s=='pd')a.sort((x,y)=>y.price-x.price);if(s=='hot')a.sort((x,y)=>y.views-x.views);$('#sn').textContent=SN[s];
+$('#ttl').textContent=q?`“${q}” 的搜索结果`:cat=='全部'?'今日推荐':cat;const tp=Math.max(1,Math.ceil(a.length/PS));page=Math.min(page,tp);
+$('#grid').innerHTML=a.slice((page-1)*PS,page*PS).map((i,k)=>card(i,0,k)).join('')||'<h2>没有找到商品，请换个关键词再试。</h2>';
+let p=`<button ${page<=1?'disabled':''} onclick="gp(${page-1})">&lt;</button>`;for(let k=1;k<=tp;k++)p+=`<button class="${k==page?'active':''}" onclick="gp(${k})">${k}</button>`;p+=`<button ${page>=tp?'disabled':''} onclick="gp(${page+1})">&gt;</button>`;$('#pagination').innerHTML=tp>1?p:''}
+function gp(n){page=n;render();scrollTo({top:0,behavior:'smooth'})}
+$('#categories').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;page=1;render()};
+$('#q').onkeydown=e=>{if(e.key=='Enter'){q=e.target.value.trim();page=1;render()}};
+$('#fx').onclick=()=>$('#fp').classList.toggle('show');
+['cond','pmin','pmax','way','sort'].forEach(k=>$('#'+k).oninput=()=>{page=1;render()});
+$('#rs').onclick=()=>{['cond','pmin','pmax','way'].forEach(k=>$('#'+k).value='');page=1;render()};render()</script></body></html>

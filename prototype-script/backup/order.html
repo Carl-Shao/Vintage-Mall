@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>订单</title><link rel="stylesheet" href="style.css">
+<style>.box{max-width:760px;margin:24px auto}.prod{display:flex;gap:14px;align-items:center}.prod .ph{width:84px;border-radius:12px;font-size:36px;flex:none}
+.sw{display:flex;gap:10px}.sw label{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}.sw label:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.demo{background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}.cd{font-weight:900;color:var(--red)}</style></head><body>
+<div class="wrap"><div class="box"><div class="demo">原型演示：切换订单状态 <button class="chip" data-s="0">待支付</button><button class="chip" data-s="1">待交易</button><button class="chip" data-s="2">已完成</button><button class="chip" data-s="3">已取消</button><button class="chip" data-r="1">视角：买家/卖家</button></div>
+<div class="card" id="o"></div></div></div>
+<script src="common.js"></script><script>header('order');
+const i=ITEMS[+(new URLSearchParams(location.search).get('new')||1)-1]||ITEMS[0];let s=0,seller=false,way='面交';
+const names=['待支付','待交易','已完成','已取消'];
+function draw(){const act=[];let body='';
+if(s==0){body=`<p class="mute">请在 <span class="cd" id="cd">29:59</span> 内完成支付，超时订单自动关闭，商品恢复在售</p>`;act.push(seller?'':`<a class="btn pri" href="checkout.html">支付宝支付 ¥${i.price}</a>`,'<button class="btn danger" onclick="s=3;draw()">取消订单</button>')}
+if(s==1){body=`<label class="f">交易方式</label><div class="sw">${i.way.map(w=>`<label><input type="radio" name="w" value="${w}" ${w==way?'checked':''}> ${w}</label>`).join('')}</div>
+${way=='面交'?`<p class="mt">📍 面交地点：${i.loc||'双方协商'} <span class="mute">· 约定时间可在站内私信沟通</span></p>`:seller?`<label class="f">填写快递单号</label><div class="row"><input class="in" placeholder="快递公司 + 单号"><button class="btn dark" onclick="toast('已发货')">确认发货</button></div>`:`<p class="mt mute">等待卖家发货并填写快递单号</p><label class="f">收货信息</label><input class="in" placeholder="姓名 手机 宿舍地址">`}`;
+act.push(seller?'':'<button class="btn pri" onclick="s=2;draw();toast(\'交易完成\')">确认收货 / 面交完成</button>','<button class="btn danger" onclick="if(confirm(\'申请退款后款项将原路退回，确认？\')){toast(\'退款申请已提交\');s=3;draw()}">申请退款</button>')}
+if(s==2){body='<p>🎉 交易已完成，成交价不可修改。</p>';act.push(seller?'':'<button class="btn pri" onclick="toast(\'评价入口：评分+内容\')">去评价</button>')}
+if(s==3){body='<p class="mute">订单已关闭，商品已自动恢复在售；已支付款项原路退回。</p>';act.push('<a class="btn" href="index.html">再逛逛</a>')}
+$('#o').innerHTML=`<div class="row sp"><h2>订单 ${names[s]}</h2><span class="mute">编号 20261209${String(i.id).padStart(4,'0')}</span></div>
+${s<3?`<div class="steps"><div class="done">待支付</div><div class="${s>0?'done':''}">已支付·待交易</div><div class="${s>1?'done':''}">已完成</div></div>`:''}
+<div class="prod card"><div class="ph" style="--c:${COLORS[i.id%6]}">${i.e}</div><div style="flex:1"><b>${i.t}</b><div class="mute">${i.cond} · 卖家 ${i.seller}</div></div><span class="price"><small>¥</small>${i.price}</span></div>${body}
+<div class="row mt" style="justify-content:flex-end;flex-wrap:wrap">${act.join('')}</div>`;
+$$('[name=w]').forEach(r=>r.onchange=()=>{way=r.value;draw()})}
+$$('[data-s]').forEach(b=>b.onclick=()=>{s=+b.dataset.s;draw()});$('[data-r]').onclick=()=>{seller=!seller;toast(seller?'当前：卖家视角':'当前：买家视角');draw()};
+let t=1799;setInterval(()=>{t--;const c=$('#cd');if(c)c.textContent=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},1000);draw()</script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小林 · 个人主页</title><link rel="stylesheet" href="style.css">
+<style>body{background:#fff}.pg{max-width:1000px;margin:0 auto;padding:44px 40px 60px}
+.hd{display:flex;gap:72px;align-items:center;margin-bottom:48px;padding-bottom:40px;border-bottom:1px solid var(--line)}.hd .av{--s:150px}
+.un{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.un h1{font-size:30px;font-weight:700;letter-spacing:.01em}.stats{display:flex;gap:44px;margin:22px 0;font-size:13px;letter-spacing:.1em;color:var(--ink2)}.stats b{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:0}
+.bio b{display:block;font-size:15px}.bio span{color:var(--ink2);font-size:13px}.cr{display:inline-block;margin-top:8px;font-size:12px;letter-spacing:.1em;color:var(--green);font-weight:600}
+.tb{display:flex;justify-content:center;gap:56px;border-top:1px solid var(--line);overflow-x:auto}
+.tb button{border:0;background:none;display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.24em;color:var(--ink2);padding:17px 0;margin-top:-1px;border-top:2px solid transparent;white-space:nowrap;font-weight:600}.tb button svg{width:14px;height:14px}.tb button.on{color:var(--ink);border-color:var(--ink)}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:18px}.tl{position:relative;aspect-ratio:1;background:var(--gray);display:grid;place-items:center;color:#b0b3b8;overflow:hidden;display:block}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tl .pz{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;font-weight:600;padding:2px 9px;border-radius:0}
+.tl .ov{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;gap:8px;flex-direction:column;color:#fff;font-weight:700}.tl:hover .ov{display:flex}.tl .ov .btn{padding:4px 14px;font-size:13px}.tl .stt{position:absolute;right:8px;top:8px;font-size:12px;background:#fff;border-radius:0;padding:1px 7px;font-weight:600;letter-spacing:.08em}
+.rv{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.rvs{grid-column:1/-1}
+@media(max-width:700px){.hd{gap:20px}.hd .av{--s:84px}.stats{gap:18px}.tb{gap:24px}}</style></head><body>
+<div class="pg"><div class="hd"><i></i><div><div class="un"><h1>小林</h1><button class="btn sm" onclick="toast('编辑资料')">编辑资料</button><a class="btn sm" href="order.html">我的订单</a></div>
+<div class="stats"><span><b>12</b> 在售</span><span><b>23</b> 已成交</span><span><b>4.9</b> 好评</span></div><div class="bio"><b>计算机学院 · 2022 级</b><span>学号 2022****86 · 毕业清仓中</span><br><span class="cr">信用分 98 · 实名认证</span></div></div></div>
+<div class="tb" id="tb"></div><div class="gr" id="c"></div></div>
+<script src="common.js"></script><script>header('mine');document.querySelector('.hd>i').outerHTML=avatar('林',150);
+const mine=ITEMS.filter(i=>i.seller=='小林');
+const tile=(i,mg)=>`<a class="tl" href="detail.html?id=${i.id}">${ic('camera')}<img src="${i.imgs[0]}" alt="" onerror="this.remove()"><span class="pz">¥${i.price}</span>${i.st!='在售'?`<span class="stt">${i.st}</span>`:''}<span class="ov">${mg?`<button class="btn sm" onclick="event.preventDefault();toast('进入编辑')">编辑</button><button class="btn sm" onclick="event.preventDefault();toast('已下架')">下架</button>`:`${ic('heart')} ${i.views}`}</span></a>`;
+const T={'我的发布':['grid',()=>mine.map(i=>tile(i,1)).join('')],'我的购买':['bag',()=>[ITEMS[2],ITEMS[4],ITEMS[6]].map(i=>tile(i)).join('')],'我的收藏':['mark',()=>[ITEMS[0],ITEMS[5],ITEMS[8],ITEMS[10],ITEMS[1],ITEMS[9]].map(i=>tile(i)).join('')],'浏览记录':['clock',()=>ITEMS.slice(0,9).map(i=>tile(i)).join('')],
+'我的评价':['star',()=>`<div class="rvs">${[['阿K','★★★★★','和描述一致，卖家很准时，推荐！','上周'],['Mia','★★★★★','包装很仔细，发货快。','上月'],['Coco','★★★★☆','整体不错，邮寄稍慢。','2 个月前']].map(r=>`<div class="rv">${avatar(r[0],40)}<div><b>${r[0]}</b> <span class="mute sm">· ${r[3]}</span><div>${r[1]}</div><div>${r[2]}</div></div></div>`).join('')}</div>`]};
+const ks=Object.keys(T),h=location.hash=='#fav'?'我的收藏':ks[0];
+$('#tb').innerHTML=ks.map(k=>`<button class="${k==h?'on':''}">${ic(T[k][0])}${k}</button>`).join('');$('#c').innerHTML=T[h][1]();
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#tb button').forEach(x=>x.classList.toggle('on',x==b));$('#c').innerHTML=T[b.textContent][1]()}</script></body></html>

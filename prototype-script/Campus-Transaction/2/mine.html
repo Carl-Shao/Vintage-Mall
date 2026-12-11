@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>小林 · 个人主页</title><link rel="stylesheet" href="style.css"></head><body>
+<script src="common.js"></script><script>header('mine')</script>
+<div class="profile-root"><div class="profile-container"><div class="profile-card" id="pc"></div><div class="profile-content"><div class="tabs" id="tabs"></div><div class="table-wrap" id="tw"></div></div></div></div>
+<script>$('#pc').innerHTML=profileCard();
+const svg=p=>`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${p}"/></svg>`;
+const TABS=[['我的发布','list'],['我的购买','cart'],['我的收藏','fav'],['浏览记录','clock'],['我的评价','bubble']];
+const mine=ITEMS.filter(i=>i.seller=='小林'),SRC=[()=>mine,()=>[ITEMS[2],ITEMS[4],ITEMS[6]],()=>[ITEMS[0],ITEMS[5],ITEMS[8],ITEMS[10],ITEMS[1],ITEMS[9]],()=>ITEMS.slice(0,9)];
+let v=location.hash=='#fav'?2:0;
+function table(a){const mg=v==0;return `<table><thead><tr><th>商品</th><th class="r">价格</th><th class="r">成色</th><th class="r">状态</th><th class="r">发布时间</th>${mg?'<th class="r">管理</th>':''}</tr></thead><tbody>${a.map(i=>`<tr class="clickable" onclick="location.href='detail.html?id=${i.id}'"><td><div class="th"><i style="background-image:url('${i.imgs[0]}')"></i><div>${i.t}<small>${i.cat} · ${i.way.join('/')}</small></div></div></td><td class="r">¥${i.price}<small style="display:block;color:rgba(0,0,0,.54)"><s>¥${i.old}</s> <b style="color:#cc0c39">-${off(i)}%</b></small></td><td class="r">${i.cond}</td><td class="r">${i.st}</td><td class="r">${i.time}</td>${mg?`<td class="r"><button class="btn-outlined sm" onclick="event.stopPropagation();toast('进入编辑')">编辑</button> <button class="btn-outlined sm" onclick="event.stopPropagation();toast('已下架')">下架</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+function render(){$('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab-btn ${i==v?'active':''}" onclick="v=${i};render()">${svg(MI[t[1]])}${t[0]}</button>`).join('');
+$('#tw').innerHTML=v<4?table(SRC[v]()):[['阿K','★★★★★','和描述一致，卖家很准时，推荐！','上周'],['Mia','★★★★★','包装很仔细，发货快。','上月'],['Coco','★★★★☆','整体不错，邮寄稍慢。','2 个月前']].map(r=>`<div class="review-row"><span class="stars">${r[1]}</span> <b>${r[0]}</b> <span style="color:rgba(0,0,0,.54)">· ${r[3]}</span><div style="margin-top:4px">${r[2]}</div></div>`).join('')}
+render()</script></body></html>

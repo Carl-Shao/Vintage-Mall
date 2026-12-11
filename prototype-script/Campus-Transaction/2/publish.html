@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>发布商品 — Vintage</title><link rel="stylesheet" href="style.css"></head><body>
+<script src="common.js"></script><script>header("publish")</script>
+<form id="f" class="pub"><div class="paper form-paper"><h3 style="margin:0 0 4px;font-size:1.5rem;font-weight:400">发布新商品</h3><p style="margin:0;color:rgba(0,0,0,.54)">真实的照片和清楚的描述，能更快成交</p>
+<label class="f">照片 · 最多 9 张</label><div class="ups" id="ups"><label><input type="file" id="file" accept="image/*" multiple hidden><span><svg viewBox="0 0 24 24" id="uic" width="24" height="24" fill="currentColor"></svg><br>添加照片</span></label></div>
+<label class="f">标题</label><input class="in" name="t" maxlength="30" placeholder="品牌 + 型号 + 卖点" required><div class="help"><span id="tl">0</span>/30</div>
+<div class="g2"><div><label class="f">分类</label><select class="in" name="cat"><option>数码</option><option>书籍</option><option>生活</option><option>服饰</option><option>运动</option><option>美妆</option><option>乐器</option><option>其他</option></select></div><div><label class="f">成色</label><select class="in" name="cond"><option>全新</option><option selected>95新</option><option>9成新</option><option>8成新</option><option>7成新及以下</option></select></div><div><label class="f">原价（元）</label><input class="in" type="number" name="old" min="1" required></div><div><label class="f">现价（元）</label><input class="in" type="number" name="price" min="1" required></div></div><div class="help">成交后成交价不可修改</div>
+<label class="f">描述</label><textarea class="in" rows="4" placeholder="购买时间、使用情况、瑕疵、配件、出售原因…"></textarea>
+<label class="f">交易方式</label><div class="opt"><label><input type="checkbox" name="w" value="面交" checked><div><b>校内面交</b><p>当面验货</p></div></label><label><input type="checkbox" name="w" value="邮寄"><div><b>快递邮寄</b><p>填写单号，买家确认收货</p></div></label></div>
+<div id="lb"><label class="f">面交地点</label><select class="in" name="loc"><option>图书馆门口</option><option>东区宿舍楼下</option><option>西区快递站</option><option>南门</option><option>食堂一楼</option></select></div>
+<p class="err" id="e"></p><button class="btn-outlined longbtn fill">发布</button></div>
+<div><p style="margin:0 0 4px;font-size:1.25rem">预览</p><p style="margin:0 0 14px;color:rgba(0,0,0,.54);font-size:.875rem">买家在列表里看到的样子</p><div id="pv" style="pointer-events:none"></div></div></form>
+<script>$('#uic').innerHTML='<path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>';
+const f=$('#f'),imgs=[];
+function pv(){const o={id:3,t:f.t.value||'商品标题',price:f.price.value||'0',old:f.old.value||'0',cond:f.cond.value,loc:f.loc.value,time:'刚刚',st:'在售',imgs:[imgs[0]||''],seller:'我',cat:f.cat.value};$('#pv').innerHTML=card(o)}
+function ups(){$$('#ups .t').forEach(x=>x.remove());imgs.forEach((s,n)=>$('#ups label').insertAdjacentHTML('beforebegin',`<div class="t"><img src="${s}" alt=""><button type="button" class="x" data-n="${n}" aria-label="删除">×</button>${n?'':'<span class="cv">封面</span>'}</div>`));$('#ups label').style.display=imgs.length>=9?'none':'';pv()}
+$('#file').onchange=e=>{[...e.target.files].slice(0,9-imgs.length).forEach(fl=>{const r=new FileReader();r.onload=()=>{imgs.push(r.result);ups()};r.readAsDataURL(fl)})};
+$('#ups').onclick=e=>{const b=e.target.closest('.x');if(b){imgs.splice(+b.dataset.n,1);ups()}};
+f.oninput=()=>{$('#tl').textContent=f.t.value.length;pv()};f.onchange=()=>{$('#lb').style.display=f.w[0].checked?'':'none';pv()};
+f.onsubmit=e=>{e.preventDefault();const E=$('#e');if(!imgs.length)return E.textContent='请至少上传一张照片';if(+f.price.value>=+f.old.value)return E.textContent='现价需低于原价';if(![...f.w].some(x=>x.checked))return E.textContent='请至少选择一种交易方式';toast('发布成功');setTimeout(()=>location.href='detail.html?id=1',800)};pv()</script></body></html>

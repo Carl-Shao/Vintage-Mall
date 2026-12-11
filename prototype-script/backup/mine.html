@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的</title><link rel="stylesheet" href="style.css">
+<style>.me{display:flex;gap:20px;align-items:center;background:var(--ink);color:#fff;border-radius:20px;padding:26px;margin:24px 0}.me .av{width:76px;height:76px;border-radius:50%;background:var(--accent);color:#16213e;display:grid;place-items:center;font-size:30px;font-weight:900}
+.me .st{display:flex;gap:26px;margin-left:auto;text-align:center}.me .st b{display:block;font-size:22px}.me small{color:#b5bdd6}
+.rv{padding:14px 0;border-bottom:1px solid var(--line)}</style></head><body>
+<div class="wrap"><div class="me"><div class="av">林</div><div><h2>小林同学</h2><small>学号 2022****86 · 手机 138****5678 · 状态 正常</small><div class="mt"><button class="btn sm pri">编辑资料</button></div></div>
+<div class="st"><div><b>98</b><small>信用分</small></div><div><b>23</b><small>成交</small></div><div><b>4.9</b><small>好评</small></div></div></div>
+<div class="tabs" id="tb"></div><div id="c"></div></div>
+<script src="common.js"></script><script>header('mine');
+const T={'我的发布':()=>`<div class="grid">${ITEMS.filter(i=>['小林同学'].includes(i.seller)).map(i=>card(i)).join('')}</div><p class="mt mute">在售商品可「编辑 / 下架」；已预定、已售不可修改价格。</p>`,
+'我的购买':()=>`<div class="grid">${ITEMS.slice(2,5).map(card).join('')}</div><p class="mt"><a class="btn sm" href="order.html">查看全部订单</a></p>`,
+'我的收藏':()=>`<div class="grid">${[ITEMS[0],ITEMS[5],ITEMS[6]].map(card).join('')}</div>`,
+'浏览记录':()=>`<div class="grid">${ITEMS.slice(0,6).map(card).join('')}</div><button class="btn sm mt" onclick="toast('已清空')">清空记录</button>`,
+'我的评价':()=>['⭐⭐⭐⭐⭐ 卖家准时，东西和描述一致|阿哲','⭐⭐⭐⭐ 邮寄稍慢，但商品不错|Coco','⭐⭐⭐⭐⭐ 爽快，下次还买|计算机小李'].map(r=>`<div class="rv">${r.split('|')[0]}<div class="mute" style="font-size:13px">来自 ${r.split('|')[1]}</div></div>`).join('')};
+const ks=Object.keys(T);$('#tb').innerHTML=ks.map((k,n)=>`<button class="${n?'':'on'}">${k}</button>`).join('');
+$$('#tb button').forEach(b=>b.onclick=()=>{$$('#tb button').forEach(x=>x.classList.toggle('on',x==b));$('#c').innerHTML=T[b.textContent]()});$('#c').innerHTML=T[ks[0]]()</script></body></html>
