@@ -1,9 +1,0 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 / 注册</title><link rel="stylesheet" href="style.css">
-<style>.w{max-width:400px;margin:70px auto}.w .logo{justify-content:center;font-size:26px;margin-bottom:20px}</style></head><body>
-<div class="wrap"><div class="w"><div class="logo"><i>换</i>校园换</div><div class="card"><div class="tabs"><button class="on" id="a">密码登录</button><button id="b">手机号注册</button></div>
-<form id="login"><label class="f">手机号 / 学号</label><input class="in" required><label class="f">密码</label><input class="in" type="password" required><button class="btn pri block mt">登录</button></form>
-<form id="reg" style="display:none"><label class="f">手机号</label><input class="in" type="tel" pattern="1\d{10}" required><label class="f">短信验证码</label><div class="row"><input class="in" required><button type="button" class="btn sm" id="sms" style="white-space:nowrap">获取验证码</button></div>
-<label class="f">学号</label><input class="in" required><label class="f">昵称</label><input class="in" required><label class="f">设置密码</label><input class="in" type="password" minlength="6" required><button class="btn pri block mt">注册并登录</button></form></div></div></div>
-<script src="common.js"></script><script>header('');const sw=l=>{a.classList.toggle('on',l);b.classList.toggle('on',!l);login.style.display=l?'':'none';reg.style.display=l?'none':''};a.onclick=()=>sw(1);b.onclick=()=>sw(0);
-login.onsubmit=reg.onsubmit=e=>{e.preventDefault();toast('成功');setTimeout(()=>location.href='index.html',600)};
-sms.onclick=()=>{let n=60;sms.disabled=true;const t=setInterval(()=>{sms.textContent=--n+'s后重发';if(!n){clearInterval(t);sms.disabled=false;sms.textContent='获取验证码'}},1000);toast('验证码已发送')}</script></body></html>
