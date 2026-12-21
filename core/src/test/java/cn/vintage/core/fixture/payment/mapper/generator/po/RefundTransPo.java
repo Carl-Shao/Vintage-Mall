@@ -1,4 +1,4 @@
-package cn.edu.xmu.oomall.payment.mapper.generator.po;
+package cn.vintage.core.fixture.payment.mapper.generator.po;
 
 import java.time.LocalDateTime;
 

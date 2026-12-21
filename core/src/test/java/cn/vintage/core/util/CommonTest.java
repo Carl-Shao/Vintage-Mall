@@ -3,10 +3,10 @@
 package cn.vintage.core.util;
 
 import cn.vintage.core.model.dto.UserDto;
-import cn.edu.xmu.oomall.payment.dao.bo.PayTrans;
-import cn.edu.xmu.oomall.payment.dao.bo.RefundTrans;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.PayTransPo;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.RefundTransPo;
+import cn.vintage.core.fixture.payment.dao.bo.PayTrans;
+import cn.vintage.core.fixture.payment.dao.bo.RefundTrans;
+import cn.vintage.core.fixture.payment.mapper.generator.po.PayTransPo;
+import cn.vintage.core.fixture.payment.mapper.generator.po.RefundTransPo;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

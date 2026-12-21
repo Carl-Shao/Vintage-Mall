@@ -63,11 +63,11 @@
 
 
     <!-- 日志输出级别 -->
-    <logger name="cn.edu.xmu.oomall.payment" level = "INFO"/>
-    <logger name="cn.edu.xmu.oomall.payment.controller" level = "INFO"/>
-    <logger name="cn.edu.xmu.oomall.payment.service" level = "INFO"/>
-    <logger name="cn.edu.xmu.oomall.payment.dao" level = "INFO"/>
-    <logger name="cn.edu.xmu.oomall.payment.mapper" level = "DEBUG"/>
+    <logger name="cn.vintage.payment" level = "INFO"/>
+    <logger name="cn.vintage.payment.controller" level = "INFO"/>
+    <logger name="cn.vintage.payment.service" level = "INFO"/>
+    <logger name="cn.vintage.payment.dao" level = "INFO"/>
+    <logger name="cn.vintage.payment.mapper" level = "DEBUG"/>
     <logger name="cn.vintage.core" level = "INFO"/>
     <logger name="cn.vintage.core.util.Common" level = "INFO"/>
     <root level="INFO">

@@ -7,11 +7,11 @@ import org.aspectj.lang.annotation.Pointcut;
 @Aspect
 public class CommonPointCuts {
 
-    @Pointcut("execution(public cn.vintage.core.model.ReturnObject cn.edu.xmu..controller..*.*(..))")
+    @Pointcut("execution(public cn.vintage.core.model.ReturnObject cn.vintage..controller..*.*(..))")
     public void controllers() {
     }
 
-    @Pointcut("execution(public * cn.edu.xmu..dao..*.*(..))")
+    @Pointcut("execution(public * cn.vintage..dao..*.*(..))")
     public void daos(){
 
     }

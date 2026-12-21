@@ -1,6 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 
-package cn.edu.xmu.oomall.payment.dao.bo;
+package cn.vintage.core.fixture.payment.dao.bo;
 
 import cn.vintage.core.exception.BusinessException;
 import lombok.*;
