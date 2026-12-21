@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -65,59 +66,22 @@ public class ControllerAspect {
 
         ReturnNo code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
-        changeHttpStatus(code, response);
-
+        response.setStatus(httpStatus(code).value());
+        response.setContentType("application/json;charset=UTF-8");
         return retVal;
     }
 
-    /**
-     * 根据code，修改reponse的HTTP Status code
-     *
-     * @param code
-     * @param response
-     */
-    private void changeHttpStatus(ReturnNo code, HttpServletResponse response) {
-        switch (code) {
-            case CREATED:
-                //201:
-                response.setStatus(HttpServletResponse.SC_CREATED);
-                break;
-
-            case RESOURCE_ID_NOTEXIST:
-                // 404：资源不存在
-                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-                break;
-
-            case AUTH_INVALID_JWT:
-            case AUTH_JWT_EXPIRED:
-            case AUTH_NEED_LOGIN:
-                // 401
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                break;
-
-            case INTERNAL_SERVER_ERR:
-                // 500：数据库或其他严重错误
-                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                break;
-
-            case FIELD_NOTVALID:
-            case IMG_FORMAT_ERROR:
-            case IMG_SIZE_EXCEED:
-            case PARAMETER_MISSED:
-                // 400
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                break;
-
-            case RESOURCE_ID_OUTSCOPE:
-            case FILE_NO_WRITE_PERMISSION:
-            case AUTH_NO_RIGHT:
-                // 403
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                break;
-            default:
-                response.setStatus(HttpServletResponse.SC_OK);
-        }
-        response.setContentType("application/json;charset=UTF-8");
+    public static HttpStatus httpStatus(ReturnNo code) {
+        return switch (code) {
+            case CREATED -> HttpStatus.CREATED;
+            case RESOURCE_ID_NOTEXIST -> HttpStatus.NOT_FOUND;
+            case AUTH_INVALID_JWT, AUTH_JWT_EXPIRED, AUTH_NEED_LOGIN, AUTH_INVALID_ACCOUNT,
+                 AUTH_ID_NOTEXIST, AUTH_USER_FORBIDDEN -> HttpStatus.UNAUTHORIZED;
+            case INTERNAL_SERVER_ERR -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case FIELD_NOTVALID, IMG_FORMAT_ERROR, IMG_SIZE_EXCEED, PARAMETER_MISSED -> HttpStatus.BAD_REQUEST;
+            case RESOURCE_ID_OUTSCOPE, FILE_NO_WRITE_PERMISSION, AUTH_NO_RIGHT -> HttpStatus.FORBIDDEN;
+            default -> HttpStatus.OK;
+        };
     }
 
     /**

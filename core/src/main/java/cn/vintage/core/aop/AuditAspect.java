@@ -124,9 +124,6 @@ public class AuditAspect {
                 throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE);
             }
         }
-        else {
-            decryptToken.setDepartId(null);
-        }
     }
 
     /**
