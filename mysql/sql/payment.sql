@@ -4,12 +4,32 @@ DROP TABLE IF EXISTS `payment_refund_trans`;
 DROP TABLE IF EXISTS `payment_pay_trans`;
 DROP TABLE IF EXISTS `payment_channel`;
 
+ -- 1. 支付渠道表
+CREATE TABLE `payment_channel` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `appid` varchar(128) NOT NULL,
+  `name` varchar(128) NOT NULL COMMENT '渠道名称(如模拟支付宝)',
+  `sp_mchid` varchar(128) NOT NULL,
+  `begin_time` datetime DEFAULT NULL,
+  `end_time` datetime DEFAULT NULL,
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '0:有效 1:无效',
+  `bean_name` varchar(256) NOT NULL COMMENT '适配器Bean名(如aliPayChannel)',
+  `creator_id` bigint DEFAULT NULL,
+  `creator_name` varchar(128) DEFAULT NULL,
+  `modifier_id` bigint DEFAULT NULL,
+  `modifier_name` varchar(128) DEFAULT NULL,
+  `gmt_create` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `gmt_modified` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='支付渠道';
+
 CREATE TABLE `payment_pay_trans` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `out_no` varchar(128) NOT NULL COMMENT '外部订单号(order_sn)',
   `trans_no` varchar(128) DEFAULT NULL COMMENT '支付宝交易号',
   `amount` bigint NOT NULL COMMENT '支付金额(分)',
   `buyer_id` bigint NOT NULL COMMENT '付款用户ID',
+  `channel_id` bigint NOT NULL COMMENT '支付渠道ID',
   `status` tinyint NOT NULL DEFAULT '0' COMMENT '0:未支付 1:已支付 2:已退款 3:失败',
   `time_begin` datetime DEFAULT NULL COMMENT '支付开始时间',
   `time_expire` datetime DEFAULT NULL COMMENT '支付截止时间',
