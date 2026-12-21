@@ -1,0 +1,59 @@
+server:
+  port: 8081
+
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8850
+  # Boot 3 写法: spring.redis -> spring.data.redis (oomall-2022/shop 用的是 Boot2 的 spring.redis)
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
+      # 本服务用 RedisTemplate 存用户缓存, 不用 Spring Data Redis Repository 扫描, 避免与 JPA/Mongo 仓库冲突 (仿 oomall shop)
+      repositories:
+        enabled: false
+    # 站内私信/留言用; 初期登录/地址功能可暂不建 Mongo Repository/集合
+    mongodb:
+      host: ${MONGODB_HOST:127.0.0.1}
+      port: ${MONGODB_PORT:27017}
+      database: ${MONGODB_DATABASE:vintage_user}
+      username: ${MONGODB_USERNAME:}
+      password: ${MONGODB_PASSWORD:}
+      authentication-database: ${MONGODB_AUTH_DB:vintage_user}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/vintage_user?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+  jackson:
+    time-zone: GMT+8
+  jpa:
+    # 建表用 SQL 脚本手工执行, 不让 Hibernate 自动改表结构
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    # 注: 选择性更新 Repository 基类的配置不在 yaml 里 (Boot 无 spring.jpa.repository.base-class 属性),
+    # 见 UserApplication 的 @EnableJpaRepositories(repositoryBaseClass = SelectiveUpdateJpaRepositoryImpl.class),
+    # 与 oomall shop 的 ShopApplication:17 做法一致。
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# core 的 ControllerAspect 以如下方式注入分页参数, 缺失会导致启动时占位符解析失败:
+#   @Value("${oomall.core.page-size.max}") / @Value("${oomall.core.page-size.default}")
+oomall:
+  core:
+    page-size:
+      max: 1000
+      default: 10
