@@ -80,7 +80,6 @@ CREATE TABLE `goods_favorite` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `user_id` bigint NOT NULL COMMENT '用户ID',
   `product_id` bigint NOT NULL COMMENT '商品ID',
-  `deleted` tinyint NOT NULL DEFAULT 0 COMMENT '0:有效 1:逻辑删除',
   `creator_id` bigint DEFAULT NULL COMMENT '创建人ID',
   `creator_name` varchar(128) DEFAULT NULL COMMENT '创建人名称',
   `modifier_id` bigint DEFAULT NULL COMMENT '修改人ID',
@@ -89,7 +88,7 @@ CREATE TABLE `goods_favorite` (
   `gmt_modified` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_product` (`user_id`, `product_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='商品收藏表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='商品收藏关系，取消收藏时物理删除';
 
 CREATE TABLE `goods_report` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
