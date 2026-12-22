@@ -5,6 +5,8 @@ import cn.vintage.core.model.ReturnObject;
 import cn.vintage.core.model.dto.PageDto;
 import cn.vintage.core.model.dto.StatusDto;
 import cn.vintage.core.model.dto.UserDto;
+import cn.vintage.payment.controller.vo.AlipayNotifyBodyVo;
+import cn.vintage.payment.controller.vo.AlipayNotifyRetVo;
 import cn.vintage.payment.controller.vo.AlipayNotifyVo;
 import cn.vintage.payment.dao.bo.PayTrans;
 import cn.vintage.payment.dao.bo.RefundTrans;
@@ -31,11 +33,14 @@ public class CustomerController {
 
     private PaymentService paymentService;
 
+    private RefundService refundService;
+
 
     @Autowired
-    public CustomerController(ChannelService channelService, PaymentService paymentService) {
+    public CustomerController(ChannelService channelService, PaymentService paymentService, RefundService refundService) {
         this.channelService = channelService;
         this.paymentService = paymentService;
+        this.refundService = refundService;
     }
 
     @GetMapping("/refund/states")
@@ -79,5 +84,38 @@ public class CustomerController {
         payNotifyDto.setAmount(alipayNotifyVo.getReceiptAmount());
 
         return paymentService.updatePaymentByNotify(payNotifyDto, user);
+    }
+
+    /**
+     * 模拟支付宝异步通知入口（alipay 模块经 RocketMQ 后以 Feign 调用此路径）。
+     * out_biz_no 不为空为退款通知，按退款单号回写退款流水；否则为支付通知，按 out_trade_no 回写支付流水。
+     * 金额沿用通知中的数值口径（与下单时传入模拟网关的金额一致），不另行换算。
+     */
+    @PostMapping("/alipay/notify")
+    public AlipayNotifyRetVo alipayNotify(@RequestBody AlipayNotifyBodyVo notifyBody) {
+        if (notifyBody.getOut_biz_no() != null && !notifyBody.getOut_biz_no().isBlank()) {
+            // 模拟网关退款成功通知携带 gmt_refund，失败通知无退款时间
+            Byte status = notifyBody.getGmt_refund() != null ? RefundTrans.SUCCESS : RefundTrans.FAIL;
+            LocalDateTime successTime = notifyBody.getGmt_refund() != null ? notifyBody.getGmt_refund() : notifyBody.getNotify_time();
+            Long amount = notifyBody.getRefund_fee() != null ? notifyBody.getRefund_fee().longValue() : null;
+            refundService.updateRefundByNotify(notifyBody.getOut_biz_no(), status, notifyBody.getTrade_no(), amount, successTime);
+        } else {
+            PayNotifyDto payNotifyDto = new PayNotifyDto();
+            String tradeStatus = notifyBody.getTrade_status();
+            if ("TRADE_SUCCESS".equals(tradeStatus)) {
+                payNotifyDto.setStatus(PayTrans.SUCCESS);
+            } else if ("TRADE_CLOSED".equals(tradeStatus)) {
+                payNotifyDto.setStatus(PayTrans.CANCEL);
+            } else {
+                payNotifyDto.setStatus(PayTrans.NEW);
+            }
+            payNotifyDto.setOutTradeNo(notifyBody.getOut_trade_no());
+            payNotifyDto.setTransNo(notifyBody.getTrade_no());
+            payNotifyDto.setSuccessTime(notifyBody.getGmt_payment() != null ? notifyBody.getGmt_payment() : notifyBody.getNotify_time());
+            payNotifyDto.setAmount(notifyBody.getTotal_amount() != null ? notifyBody.getTotal_amount().longValue() : null);
+
+            paymentService.updatePaymentByNotify(payNotifyDto, null);
+        }
+        return new AlipayNotifyRetVo("success", "成功");
     }
 }

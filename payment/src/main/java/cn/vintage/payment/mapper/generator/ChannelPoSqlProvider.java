@@ -46,6 +46,10 @@ public class ChannelPoSqlProvider {
             sql.VALUES("`bean_name`", "#{beanName,jdbcType=VARCHAR}");
         }
         
+        if (row.getNotifyUrl() != null) {
+            sql.VALUES("`notify_url`", "#{notifyUrl,jdbcType=VARCHAR}");
+        }
+        
         if (row.getCreatorId() != null) {
             sql.VALUES("`creator_id`", "#{creatorId,jdbcType=BIGINT}");
         }
@@ -93,6 +97,7 @@ public class ChannelPoSqlProvider {
         sql.SELECT("`end_time`");
         sql.SELECT("`status`");
         sql.SELECT("`bean_name`");
+        sql.SELECT("`notify_url`");
         sql.SELECT("`creator_id`");
         sql.SELECT("`creator_name`");
         sql.SELECT("`modifier_id`");
@@ -145,6 +150,10 @@ public class ChannelPoSqlProvider {
         
         if (row.getBeanName() != null) {
             sql.SET("`bean_name` = #{beanName,jdbcType=VARCHAR}");
+        }
+        
+        if (row.getNotifyUrl() != null) {
+            sql.SET("`notify_url` = #{notifyUrl,jdbcType=VARCHAR}");
         }
         
         if (row.getCreatorId() != null) {

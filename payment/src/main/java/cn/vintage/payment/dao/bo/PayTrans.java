@@ -167,7 +167,7 @@ public class PayTrans extends Transaction{
         return this.getRefundTransList().stream()
             .filter(trans -> RefundTrans.CANCEL != trans.getStatus() || RefundTrans.FAIL == trans.getStatus())
             .map(RefundTrans::getAmount)
-            .reduce((x,y)->x + y).get();
+            .reduce((x,y)->x + y).orElse(0L);
     }
     /**
      * 创建支付交易
@@ -180,6 +180,9 @@ public class PayTrans extends Transaction{
      * @param amount
      */
     public PayTrans(LocalDateTime timeBegin, LocalDateTime timeExpire,  Long buyerId,  Long amount, Channel channel) {
+        // 内部交易号必须在插入前生成（payment_pay_trans.out_no 为 NOT NULL UNIQUE），
+        // 支付宝下单的 out_trade_no 与回调的 findByOutNo 都依赖该值
+        this.outNo = genOutNo();
         this.buyerId = buyerId;
         this.timeExpire = timeExpire;
         this.channelId = channel.getId();

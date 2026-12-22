@@ -1,5 +1,6 @@
 package cn.vintage.alipay.controller;
 
+import cn.vintage.core.model.InternalReturnObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -8,7 +9,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import cn.vintage.alipay.service.AlipayService;
-import cn.vintage.alipay.util.WarpRetObject;
 
 /**
  * @author xucangbai
@@ -27,47 +27,50 @@ public class AlipayController {
 			@RequestParam(required = false) String sign_type, @RequestParam(required = false) String sign,
 			@RequestParam(required = false) String timestamp, @RequestParam(required = false) String notify_url,
 			@RequestParam(required = true) String biz_content) {
-		WarpRetObject warpRetObject = new WarpRetObject();
+		// payment 的 AliPayService 按 InternalReturnObject.data 反序列化，
+		// 此前返回 WarpRetObject（alipay_trade_*_response 键）时 data 恒为 null
+		Object data;
 		switch (method) {
 		case "alipay.trade.wap.pay":
-			warpRetObject.setPayRetVo(alipayService.pay(biz_content));
+		case "alipay.trade.app.pay": // payment 的 AliPayAdaptor 实际调用 app.pay，两者共用模拟下单逻辑
+			data = alipayService.pay(biz_content);
 			break;
 		case "alipay.trade.query":
-			warpRetObject.setPayQueryRetVo(alipayService.payQuery(biz_content));
+			data = alipayService.payQuery(biz_content);
 			break;
 		case "alipay.trade.close":
-			warpRetObject.setCloseRetVo(alipayService.close(biz_content));
+			data = alipayService.close(biz_content);
 			break;
 		case "alipay.trade.refund":
-			warpRetObject.setRefundRetVo(alipayService.refund(biz_content));
+			data = alipayService.refund(biz_content);
 			break;
 		case "alipay.trade.fastpay.refund.query": // 统一收单交易退款查询
-			warpRetObject.setRefundQueryRetVo(alipayService.refundQuery(biz_content));
+			data = alipayService.refundQuery(biz_content);
 			break;
 		case "alipay.trade.refund.query":
-			warpRetObject.setRefundQueryRetVo(alipayService.refundQuery(biz_content));
+			data = alipayService.refundQuery(biz_content);
 			break;
 		case "alipay.data.dataservice.bill.downloadurl.query":
-			warpRetObject.setDownloadUrlQueryRetVo(alipayService.downloadUrlQuery());
+			data = alipayService.downloadUrlQuery();
 			break;
 		case "alipay.trade.royalty.relation.bind": // 分账关系绑定
-			warpRetObject.setRoyaltyRelationBindRetVo(alipayService.royaltyRelationBind(app_id, biz_content));
+			data = alipayService.royaltyRelationBind(app_id, biz_content);
 			break;
 		case "alipay.trade.royalty.relation.unbind": // 分账关系解除
-			warpRetObject.setRoyaltyRelationUnBindRetVo(alipayService.royaltyRelationUnBind(app_id, biz_content));
+			data = alipayService.royaltyRelationUnBind(app_id, biz_content);
 			break;
 		case "alipay.trade.royalty.relation.batchquery": // 分账关系查询
-			warpRetObject.setRoyaltyRelationQueryRetVo(alipayService.royaltyRelationQuery(app_id, biz_content));
+			data = alipayService.royaltyRelationQuery(app_id, biz_content);
 			break;
 		case "alipay.trade.order.settle": // 分账统一收单交易结算接口
-			warpRetObject.setRoyaltyRelationSettleRetVo(alipayService.settleOrder(app_id, biz_content));
+			data = alipayService.settleOrder(app_id, biz_content);
 			break;
 		case "alipay.trade.order.settle.query": // 交易分账查询接口
-			warpRetObject.setRoyaltySettleQueryRetVo(alipayService.querySettle(biz_content));
+			data = alipayService.querySettle(biz_content);
 			break;
 		default:
-			warpRetObject = new WarpRetObject();
+			data = null;
 		}
-		return warpRetObject;
+		return new InternalReturnObject<>(data);
 	}
 }

@@ -14,6 +14,7 @@ CREATE TABLE `payment_channel` (
   `end_time` datetime DEFAULT NULL,
   `status` tinyint NOT NULL DEFAULT '0' COMMENT '0:有效 1:无效',
   `bean_name` varchar(256) NOT NULL COMMENT '适配器Bean名(如aliPayChannel)',
+  `notify_url` varchar(256) DEFAULT NULL COMMENT '支付成功异步通知地址',
   `creator_id` bigint DEFAULT NULL,
   `creator_name` varchar(128) DEFAULT NULL,
   `modifier_id` bigint DEFAULT NULL,

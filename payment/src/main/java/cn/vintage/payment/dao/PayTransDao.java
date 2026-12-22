@@ -137,7 +137,8 @@ public class PayTransDao {
             List<PayTransPo> poList = this.payTransPoMapper.selectByExample(example);
 
             if(poList.isEmpty()) {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "支付交易", Integer.parseInt((outNo))));
+                // outNo 是生成的序号（字母+数字），不能按 id 的 %d 格式解析
+                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "支付交易(out_no=" + outNo + ")不存在");
             }
 
             return getBo(poList.get(0));

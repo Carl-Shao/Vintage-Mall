@@ -8,6 +8,7 @@ import cn.vintage.payment.dao.ChannelDao;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * 交易
@@ -23,6 +24,14 @@ public class Transaction extends OOMallObject{
     @Setter
     @Getter
     protected String outNo;
+
+    /**
+     * 生成内部交易号。out_no 在库中为 NOT NULL UNIQUE，
+     * Common.genSeqNum 只有秒级时间戳+2 位随机字符，突发量下会碰撞，故用 UUID。
+     */
+    protected static String genOutNo() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
 
     /**
      * 渠道交易号

@@ -76,8 +76,7 @@ public class RefundService {
 
         PayAdaptor payAdaptor = this.factory.createPayAdaptor(channel);
 
-        //内部交易号一律设置为交易的id，方便对账
-        refundTrans.setOutNo(newTrans.getId().toString());
+        // 内部交易号已在 RefundTrans 构造器中生成并落库（含 out_request_no 使用），不再回写为 id
         PostRefundAdaptorDto dto = payAdaptor.createRefund(newTrans);
 
         refundTrans.setTransNo(dto.getTransNo());
@@ -105,6 +104,28 @@ public class RefundService {
     public RefundTransDto findRefundById(Long id) {
         RefundTrans refund = this.refundTransDao.findById(id);
         return getDto(refund);
+    }
+
+    /**
+     * 支付宝退款异步通知：按退款单号（out_biz_no）定位退款流水并回写状态。
+     * 无登录用户，修改人字段不更新。
+     */
+    public void updateRefundByNotify(String outNo, Byte status, String transNo, Long amount, java.time.LocalDateTime successTime) {
+        RefundTrans refundTrans = this.refundTransDao.findByOutNo(outNo);
+
+        clearFields(refundTrans, "id");
+        refundTrans.setStatus(status);
+        if (transNo != null) {
+            refundTrans.setTransNo(transNo);
+        }
+        if (amount != null) {
+            refundTrans.setAmount(amount);
+        }
+        if (successTime != null) {
+            refundTrans.setSuccessTime(successTime);
+        }
+
+        this.refundTransDao.saveById(refundTrans, null);
     }
 
     /**

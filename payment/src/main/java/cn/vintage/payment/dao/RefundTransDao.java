@@ -104,6 +104,24 @@ public class RefundTransDao {
     }
 
 
+    public RefundTrans findByOutNo(String outNo){
+        if (null != outNo) {
+            RefundTransPoExample example = new RefundTransPoExample();
+            RefundTransPoExample.Criteria criteria = example.createCriteria();
+            criteria.andOutNoEqualTo(outNo);
+            List<RefundTransPo> poList = this.refundTransPoMapper.selectByExample(example);
+
+            if(poList.isEmpty()) {
+                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "退款交易(out_no=" + outNo + ")不存在");
+            }
+
+            return getBo(poList.get(0));
+        }
+        else{
+            throw new BusinessException(ReturnNo.PARAMETER_MISSED);
+        }
+    }
+
     /**
      * 插入对象
      * @author Ming Qiu

@@ -145,6 +145,9 @@ public class RefundTrans extends Transaction{
         }
 
 
+        // 退款单号必须在插入前生成（payment_refund_trans.out_no 为 NOT NULL UNIQUE），
+        // 也是发给支付宝的 out_request_no，退款回调按此号定位退款流水
+        this.outNo = genOutNo();
         this.amount = amount;
         this.channel = payTrans.getChannel();
         this.payTransId = payTrans.getId();
