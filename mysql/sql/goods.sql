@@ -123,3 +123,12 @@ CREATE TABLE `browse_record` (
   UNIQUE KEY `uk_user_product` (`user_id`, `product_id`),
   KEY `idx_user_recent` (`user_id`, `deleted`, `last_viewed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户最近浏览的商品';
+
+-- 两个订单 topic 独立投递，撤单先到也须保留记录。
+DROP TABLE IF EXISTS `goods_order_event`;
+CREATE TABLE `goods_order_event` (
+  `order_sn` varchar(64) NOT NULL COMMENT '订单号，同一次交易的两个事件共用',
+  `product_id` bigint NOT NULL COMMENT '商品ID',
+  `revoked` tinyint NOT NULL DEFAULT 0 COMMENT '是否已消费撤单',
+  PRIMARY KEY (`order_sn`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='商品订单消费记录';
