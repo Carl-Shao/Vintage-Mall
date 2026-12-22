@@ -11,7 +11,6 @@ import cn.vintage.user.dao.bo.Message;
 import cn.vintage.user.dao.bo.User;
 import cn.vintage.user.dao.openfeign.RegionDao;
 import cn.vintage.user.dao.openfeign.dto.RegionDto;
-import cn.vintage.user.service.impl.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -21,7 +20,7 @@ import static org.mockito.Mockito.*;
 class UserServicesTest {
     private final UserDao users = mock(UserDao.class);
     private final JwtHelper jwt = new JwtHelper();
-    private final UserService accounts = new UserServiceImpl(users, jwt);
+    private final UserService accounts = new UserService(users, jwt);
     private final UserDto actor = new UserDto(7L, "buyer", 7L, 0);
     private final UserDto admin = new UserDto(1L, "admin", 0L, 1);
 
@@ -54,7 +53,7 @@ class UserServicesTest {
     void addressSnapshotOwnershipAndLimit() {
         var dao = mock(AddressDao.class);
         var regions = mock(RegionDao.class);
-        var service = new AddressServiceImpl(dao, regions);
+        var service = new AddressService(dao, regions);
         var region = new RegionDto(2L, "宿舍区", "主校区/宿舍区");
         var vo = new AddressVo(2L, "3栋", "小陈", "13800000001");
         when(regions.findById(2L)).thenReturn(region);
@@ -63,6 +62,7 @@ class UserServicesTest {
         assertEquals(ReturnNo.ADDRESS_OUTLIMIT, assertThrows(BusinessException.class,
                 () -> service.create(actor, vo)).getErrno());
         var address = new Address(actor, region, "3栋", "小陈", "13800000001");
+        address.attach(dao, regions);
         when(dao.findById(8L)).thenReturn(address);
         assertEquals(ReturnNo.AUTH_NO_RIGHT, assertThrows(BusinessException.class,
                 () -> service.delete(admin, 8L)).getErrno());
@@ -70,12 +70,13 @@ class UserServicesTest {
         assertEquals(region.fullName(), service.findOwned(7L, 8L).regionName());
         service.delete(actor, 8L);
         assertTrue(address.isDeleted());
+        verify(dao).save(address);
     }
 
     @Test
     void messagesUseSameSessionInBothDirectionsAndKeepProductsSeparate() {
         var dao = mock(MessageDao.class);
-        var service = new MessageServiceImpl(dao, users);
+        var service = new MessageService(dao, users);
         var request = new MessageVo(1L, 3L, "你好");
         when(dao.insert(any())).thenAnswer(inv -> {
             Message m = inv.getArgument(0);

@@ -40,9 +40,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-    # 注: 选择性更新 Repository 基类的配置不在 yaml 里 (Boot 无 spring.jpa.repository.base-class 属性),
-    # 见 UserApplication 的 @EnableJpaRepositories(repositoryBaseClass = SelectiveUpdateJpaRepositoryImpl.class),
-    # 与 oomall shop 的 ShopApplication:17 做法一致。
 
 management:
   endpoints:
@@ -57,3 +54,7 @@ oomall:
     page-size:
       max: 1000
       default: 10
+
+vintage:
+  admin:
+    initial-password: ${VINTAGE_ADMIN_INITIAL_PASSWORD:}

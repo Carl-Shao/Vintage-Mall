@@ -5,15 +5,18 @@ import cn.vintage.core.model.ReturnNo;
 import cn.vintage.core.model.dto.UserDto;
 import cn.vintage.user.dao.bo.Address;
 import cn.vintage.user.dao.openfeign.RegionDao;
-import jakarta.persistence.EntityManager;
+import cn.vintage.user.mapper.jpa.AddressPoMapper;
+import cn.vintage.user.mapper.po.AddressPo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import org.springframework.beans.BeanUtils;
+
 import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
 public class AddressDao {
-    private final EntityManager em;
+    private final AddressPoMapper addressPoMapper;
     private final UserDao users;
     private final RegionDao regions;
 
@@ -23,37 +26,61 @@ public class AddressDao {
     }
 
     public List<Address> retrieveByUserId(Long userId) {
-        var addresses = em.createQuery("""
-                select a from Address a where a.userId = :owner and a.deleted = false
-                order by a.defaultAddress desc, a.id desc
-                """, Address.class).setParameter("owner", userId).getResultList();
-        addresses.forEach(a -> a.attach(this, regions));
-        return addresses;
+        return addressPoMapper.findByUserIdAndDeletedFalseOrderByDefaultAddressDescIdDesc(userId)
+                .stream()
+                .map(this::fromPo)
+                .toList();
     }
 
     public long countByUserId(Long userId) {
-        return em.createQuery("select count(a) from Address a where a.userId = :owner and a.deleted = false", Long.class)
-                .setParameter("owner", userId).getSingleResult();
+        return addressPoMapper.countByUserIdAndDeletedFalse(userId);
     }
 
     public Address findById(Long id) {
-        Address address = em.find(Address.class, id);
-        if (address == null || address.isDeleted()) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "地址不存在");
-        }
-        address.attach(this, regions);
-        return address;
+        AddressPo po = addressPoMapper.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "地址不存在"));
+        return fromPo(po);
     }
 
     public void insert(Address address) {
-        em.persist(address);
+        AddressPo saved = addressPoMapper.saveAndFlush(toPo(address));
+        address.setId(saved.getId());
+        address.attach(this, regions);
+    }
+
+    public void save(Address address) {
+        addressPoMapper.saveAndFlush(toPo(address));
     }
 
     public void clearOtherDefaults(Long owner, Long addressId, UserDto actor) {
-        em.createQuery("""
-                update Address a set a.defaultAddress = false, a.modifierId = :actor, a.modifierName = :name
-                where a.userId = :owner and a.id <> :id and a.defaultAddress = true and a.deleted = false
-                """).setParameter("actor", actor.getId()).setParameter("name", actor.getName())
-                .setParameter("owner", owner).setParameter("id", addressId).executeUpdate();
+        addressPoMapper.clearOtherDefaults(owner, addressId, actor.getId(), actor.getName());
+    }
+
+    private Address fromPo(AddressPo po) {
+        return Address.builder()
+                .id(po.getId())
+                .userId(po.getUserId())
+                .regionId(po.getRegionId())
+                .regionName(po.getRegionName())
+                .addressDetail(po.getAddressDetail())
+                .consignee(po.getConsignee())
+                .mobile(po.getMobile())
+                .defaultAddress(po.isDefaultAddress())
+                .deleted(po.isDeleted())
+                .creatorId(po.getCreatorId())
+                .creatorName(po.getCreatorName())
+                .modifierId(po.getModifierId())
+                .gmtCreate(po.getGmtCreate())
+                .gmtModified(po.getGmtModified())
+                .modifierName(po.getModifierName())
+                .dao(this)
+                .regions(regions)
+                .build();
+    }
+
+    private AddressPo toPo(Address bo) {
+        AddressPo po = new AddressPo();
+        BeanUtils.copyProperties(bo, po, "gmtCreate", "gmtModified");
+        return po;
     }
 }

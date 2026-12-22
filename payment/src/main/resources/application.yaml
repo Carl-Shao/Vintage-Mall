@@ -1,0 +1,75 @@
+server:
+  port: 8082
+  tomcat:
+    threads:
+      max: 2000
+      min-spare: 100
+
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8850
+  # Boot3 写法: spring.redis -> spring.data.redis (OOMALL 是 Boot2 的 spring.redis)
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
+      repositories:
+        enabled: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/vintage_payment?serverTimezone=Asia/Shanghai&characterEncoding=utf8&useSSL=false
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 3
+      min-idle: 3
+      max-active: 100
+      max-wait: 60000
+      stat-view-servlet:
+        login-username: admin
+        login-password: 123456
+        enabled: true
+        url-pattern: /druid/*
+      filter:
+        stat:
+          log-slow-sql: true
+          slow-sql-millis: 100
+      validation-query: select 1
+  jackson:
+    time-zone: GMT+8
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+pagehelper:
+  reasonable: true
+  helper-dialect: mysql
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# 支付宝沙箱凭证: OOMALL 代码里没有硬编码的 appId/私钥/公钥 —— appId 运行时从
+# payment_channel.appid (DB) 读取 (AliPayAdaptor#setPublicParam), 本地 alipay 服务是
+# 模拟网关、不验签。因此这里只留环境变量占位, 接真实沙箱时在此 (或 Nacos) 填入
+# 你自己的沙箱 appId/应用私钥/支付宝公钥, 并同步写入 payment_channel.appid。
+alipay:
+  sandbox:
+    app-id: ${ALIPAY_APP_ID:}
+    private-key: ${ALIPAY_PRIVATE_KEY:}
+    public-key: ${ALIPAY_PUBLIC_KEY:}
+
+# core 的 ControllerAspect 注入 oomall.core.page-size.*。
+oomall:
+  core:
+    page-size:
+      max: 1000
+      default: 10

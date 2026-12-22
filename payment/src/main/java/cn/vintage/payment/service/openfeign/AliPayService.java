@@ -1,0 +1,55 @@
+//School of Informatics Xiamen University, GPL-3.0 license
+
+/**
+ * 向支付宝发送请求的接口
+ * */
+
+package cn.vintage.payment.service.openfeign;
+
+import cn.vintage.core.model.InternalReturnObject;
+import cn.vintage.payment.service.openfeign.AliParam.*;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@FeignClient(name = "alipay-service")
+public interface AliPayService {
+
+    /**
+     * 发起支付交易
+     * */
+    @PostMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliPostTransRetObj> postTransaction(PublicRequestParam param);
+
+    /**
+     * 查询订单(未收到微信返回信息)
+     * */
+    @GetMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliGetTransRetObj> getOrderByOutNo(PublicRequestParam param);
+
+    /**
+     * 查询订单
+     * */
+    @GetMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliGetTransRetObj> getOrderByTransId(PublicRequestParam param);
+
+    /**
+     * 退款
+     * @author: Wenbo Li
+     * */
+    @PostMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliPostRefundRetObj> postRefundTransaction(PublicRequestParam params);
+
+    /**
+     * 查询退款信息
+     * @author: Wenbo Li
+     * */
+    @GetMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliGetRefundRetObj> getRefund(PublicRequestParam param);
+
+    @PostMapping("internal/alipay/gateway.do")
+    InternalReturnObject<AliCancelOrderRetObj> cancelOrder(PublicRequestParam param);
+
+}
+

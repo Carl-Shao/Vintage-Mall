@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: payment-service
+  cloud:
+    nacos:
+      config:
+        # Vintage 本地 Nacos (同 gateway/user), 非 OOMALL 的 nacos:8848
+        server-addr: 127.0.0.1:8850
+        file-extension: yaml

@@ -6,18 +6,23 @@ import cn.vintage.core.model.dto.UserDto;
 import cn.vintage.user.dao.AddressDao;
 import cn.vintage.user.dao.openfeign.RegionDao;
 import cn.vintage.user.dao.openfeign.dto.RegionDto;
-import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Entity
-@Table(name = "user_address")
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Address {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+@NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
+public class Address implements Serializable {
+    @Setter
     private Long id;
     private Long userId;
     private Long regionId;
@@ -25,20 +30,21 @@ public class Address {
     private String addressDetail;
     private String consignee;
     private String mobile;
-    @Column(name = "is_default")
     private boolean defaultAddress;
     private boolean deleted;
     private Long creatorId;
     private String creatorName;
     private Long modifierId;
     private String modifierName;
+    private LocalDateTime gmtCreate;
+    private LocalDateTime gmtModified;
 
-    @Transient
+    @JsonIgnore
     @Getter(AccessLevel.NONE)
-    private AddressDao dao;
-    @Transient
+    private transient AddressDao dao;
+    @JsonIgnore
     @Getter(AccessLevel.NONE)
-    private RegionDao regions;
+    private transient RegionDao regions;
 
     public Address(UserDto owner, RegionDto region, String detail, String consignee, String mobile) {
         userId = owner.getId();
@@ -77,23 +83,24 @@ public class Address {
 
     public void update(RegionDto region, String detail, String consignee, String mobile, UserDto actor) {
         setDetails(region, detail, consignee, mobile);
-        modifiedBy(actor);
+        save(actor);
     }
 
     public void setAsDefault(UserDto actor) {
         dao.clearOtherDefaults(userId, id, actor);
         defaultAddress = true;
-        modifiedBy(actor);
+        save(actor);
     }
 
     public void delete(UserDto actor) {
         deleted = true;
         defaultAddress = false;
-        modifiedBy(actor);
+        save(actor);
     }
 
-    private void modifiedBy(UserDto actor) {
+    private void save(UserDto actor) {
         modifierId = actor.getId();
         modifierName = actor.getName();
+        dao.save(this);
     }
 }

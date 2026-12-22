@@ -1,0 +1,66 @@
+server:
+  port: 8083
+  tomcat:
+    threads:
+      max: 500
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      enabled: true
+      max-request-size: 10MB
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8850
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/vintage_alipay?serverTimezone=GMT%2B8&characterEncoding=utf8&useSSL=false
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 3
+      min-idle: 3
+      max-active: 10
+      max-wait: 60000
+      stat-view-servlet:
+        login-username: admin
+        login-password: 123456
+        enabled: true
+        url-pattern: /druid/*
+      filter:
+        stat:
+          log-slow-sql: true
+          slow-sql-millis: 100
+      validation-query: select 1
+
+mybatis:
+  type-aliases-package: cn.vintage.alipay.model.po
+  mapper-locations: classpath*:cn.vintage.alipay.mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+pagehelper:
+  helper-dialect: mysql
+
+# Vintage 无 RocketMQ 部署时本服务启动/回调会受影响; alipay 回调本身走 Feign 调 payment-service,
+# RocketMQ 仅用于 NotifyService 消费通知 (接口保留)。namesrv 按本地环境通过环境变量改。
+rocketmq:
+  name-server: ${ROCKETMQ_NAME_SERVER:127.0.0.1:9876}
+  producer:
+    group: alipay_callback_group
+    max-message-size: 4096
+    send-message-timeout: 3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+oomall:
+  alipay:
+    downloadurl: https://dwbillcenter.alipay.com/downloadBillFile
