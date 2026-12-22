@@ -21,10 +21,6 @@ public class UserToken {
      */
     private String userName;
     /**
-     * 部门id
-     */
-    private Long departId;
-    /**
      * 过期时间
      */
     private Date expireTime;
@@ -32,8 +28,4 @@ public class UserToken {
      * 用户级别
      */
     private Integer userLevel;
-
-    public void setDepartId(Long departId) {
-        this.departId = departId;
-    }
 }

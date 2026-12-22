@@ -3,6 +3,7 @@ package cn.vintage.payment.controller;
 
 import cn.vintage.core.aop.Audit;
 import cn.vintage.core.aop.LoginUser;
+import cn.vintage.core.aop.RequireAdmin;
 import cn.vintage.core.model.ReturnNo;
 import cn.vintage.core.model.dto.PageDto;
 import cn.vintage.core.model.ReturnObject;
@@ -20,8 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
-import static cn.vintage.core.model.Constants.PLATFORM;
-
 /**
  * 管理人员的接口 (C2C 精简版: 无用户渠道签约、无分账、无台账; 路径不再带 /users/{userId})
  */
@@ -34,36 +33,34 @@ public class AdminPaymentController {
     private final RefundService refundService;
     private final ChannelService channelService;
 
-    @Audit(departName = "users")
+    @Audit
+    @RequireAdmin
     @PutMapping("/channels/{id}/valid")
     public ReturnObject updateChannelValid(@PathVariable("id") Long channelId,
                                            @LoginUser UserDto user) {
-        if (user == null || !PLATFORM.equals(user.getDepartId())) {
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "支付渠道", channelId, user == null ? 0L : user.getId()));
-        }
         return channelService.updateChannelStatus(channelId, Channel.VALID, user);
     }
 
-    @Audit(departName = "users")
+    @Audit
+    @RequireAdmin
     @PutMapping("/channels/{id}/invalid")
     public ReturnObject updateChannelInvalid(@PathVariable("id") Long channelId,
                                              @LoginUser UserDto user) {
-        if (user == null || !PLATFORM.equals(user.getDepartId())) {
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "支付渠道", channelId, user == null ? 0L : user.getId()));
-        }
         return channelService.updateChannelStatus(channelId, Channel.INVALID, user);
     }
 
     @GetMapping("/refunds/{id}")
-    @Audit(departName = "users")
-    public ReturnObject findRefundById(@PathVariable Long id) {
+    @Audit
+    @RequireAdmin
+    public ReturnObject findRefundById(@PathVariable Long id, @LoginUser UserDto user) {
         RefundTransDto refundDto = refundService.findRefundById(id);
         return new ReturnObject(refundDto);
     }
 
     @GetMapping("/payments/{id}/refunds")
-    @Audit(departName = "users")
-    public ReturnObject retrieveRefunds(@PathVariable Long id,
+    @Audit
+    @RequireAdmin
+    public ReturnObject retrieveRefunds(@PathVariable Long id, @LoginUser UserDto user,
                                         @RequestParam(required = false, defaultValue = "1") Integer page,
                                         @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         PageDto<SimpleRefundDto> pageDto = paymentService.retrieveRefunds(id, page, pageSize);
@@ -71,8 +68,9 @@ public class AdminPaymentController {
     }
 
     @GetMapping("/channels/{id}/payments")
-    @Audit(departName = "users")
-    public ReturnObject retrievePayments(@PathVariable("id") Long channelId,
+    @Audit
+    @RequireAdmin
+    public ReturnObject retrievePayments(@PathVariable("id") Long channelId, @LoginUser UserDto user,
                                          @RequestParam(required = false) String transNo,
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime beginTime,
                                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,

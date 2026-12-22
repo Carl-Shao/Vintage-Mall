@@ -1,6 +1,4 @@
 /**
- * Copyright School of Informatics Xiamen University
- * <p>
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -84,7 +82,7 @@ class OpenFeignHeaderInterceptor implements RequestInterceptor {
         this.addHeader(requestTemplate, "Content-Type", new String[]{"application/json;charset=UTF-8"});
 
         logger.debug("apply: add admin token...");
-        String adminToken = jwtHelper.createToken(1L, "admin", 0L, 1, 3600);
+        String adminToken = jwtHelper.createToken(1L, "admin",1, 3600);
         this.addHeader(requestTemplate, "authorization", adminToken);
     }
 

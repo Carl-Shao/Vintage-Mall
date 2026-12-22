@@ -13,7 +13,4 @@ import java.lang.annotation.Target;
 @Target({ElementType.PARAMETER, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Audit {
-
-    String departName() default "";
-
 }

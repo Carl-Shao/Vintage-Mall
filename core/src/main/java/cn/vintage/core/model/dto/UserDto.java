@@ -22,10 +22,6 @@ public class UserDto implements Serializable {
      */
     private String name;
     /**
-     * 部门id
-     */
-    private Long departId;
-    /**
      * 用户级别
      */
     private Integer userLevel;

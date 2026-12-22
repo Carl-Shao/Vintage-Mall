@@ -35,7 +35,7 @@ public class InternalPaymentController {
     private final RefundService refundService;
 
     @PostMapping("/payments")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject createPayment(@Validated @RequestBody OrderPayVo orderPayVo, @LoginUser UserDto user) {
         logger.debug("createPayment: orderPayVo = {}", orderPayVo);
         if (orderPayVo.getTimeEnd().isBefore(orderPayVo.getTimeBegin())) {
@@ -49,7 +49,7 @@ public class InternalPaymentController {
     }
 
     @PostMapping("/payments/{id}/refunds")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject createRefund(@PathVariable Long id, @Validated @RequestBody(required = true) RefundVo vo, @LoginUser UserDto user) {
         logger.debug("createRefund: id = {}, vo = {}", id, vo);
         RefundTransDto refundTransDto = refundService.createRefund(id, vo.getAmount(), user);
@@ -57,28 +57,28 @@ public class InternalPaymentController {
     }
 
     @GetMapping("/refunds/{id}")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject findRefundById(@PathVariable Long id) {
         RefundTransDto refundDto = refundService.findRefundById(id);
         return new ReturnObject(refundDto);
     }
 
     @DeleteMapping("/refunds/{id}")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject cancelRefundById(@PathVariable Long id, @LoginUser UserDto user) {
         refundService.cancelRefundById(id, user);
         return new ReturnObject(ReturnNo.OK);
     }
 
     @GetMapping("/payments/{id}")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject getPayment(@PathVariable Long id) {
         FullPayTransDto fullPaymentDto = paymentService.findPayment(id);
         return new ReturnObject(ReturnNo.OK, fullPaymentDto);
     }
 
     @DeleteMapping("/payments/{id}")
-    @Audit(departName = "users")
+    @Audit
     public ReturnObject cancelPayment(@PathVariable Long id, @LoginUser UserDto user) {
         paymentService.cancelPayment(id, user);
         return new ReturnObject(ReturnNo.OK);

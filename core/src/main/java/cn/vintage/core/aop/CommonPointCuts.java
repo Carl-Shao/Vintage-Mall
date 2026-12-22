@@ -19,4 +19,8 @@ public class CommonPointCuts {
     @Pointcut("@annotation(cn.vintage.core.aop.Audit)")
     public void auditAnnotation() {
     }
+
+    @Pointcut("@annotation(cn.vintage.core.aop.RequireAdmin)")
+    public void requireAdminAnnotation() {
+    }
 }

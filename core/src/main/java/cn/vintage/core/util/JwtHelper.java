@@ -39,10 +39,9 @@ public class JwtHelper {
     /**
      * 创建用户Token
      * @param userId 用户id
-     * @param departId 部门id
      * @return token
      */
-    public String createToken(Long userId, String userName,Long departId,Integer userLevel, int expireTime) {
+    public String createToken(Long userId, String userName,Integer userLevel, int expireTime) {
         logger.debug("createToken:");
         try {
             Algorithm algorithm = Algorithm.HMAC256(SECRET);
@@ -53,14 +52,13 @@ public class JwtHelper {
             map.put("typ", "JWT");
             String tokenId = Common.genSeqNum(1);
             StringBuilder message = new StringBuilder().append("createToken: ").append("userId = ")
-                    .append(userId).append(" userName=").append(userName).append(" departId=").append(departId).append(" tokenId:").append(tokenId);
+                    .append(userId).append(" userName=").append(userName).append(" tokenId:").append(tokenId);
             logger.debug(message.toString());
             String token = JWT.create()
                     // 设置头部信息 Header
                     .withHeader(map)
                     // 设置 载荷 Payload
                     .withClaim("userId", userId)
-                    .withClaim("departId", departId)
                     .withClaim("tokenId",tokenId)
                     .withClaim("userName",userName)
                     .withClaim("userLevel",userLevel)
@@ -98,11 +96,10 @@ public class JwtHelper {
             DecodedJWT jwt = verifier.verify(token);
             Map<String, Claim> claims = jwt.getClaims();
             Claim claimUserId = claims.get("userId");
-            Claim claimDepartId = claims.get("departId");
             Claim claimUserName = claims.get("userName");
             Claim claimUserLevel = claims.get("userLevel");
             Claim expireTime=claims.get("exp");
-            return new UserToken(claimUserId.asLong(),claimUserName.asString() ,claimDepartId.asLong(),expireTime.asDate(),claimUserLevel.asInt());
+            return new UserToken(claimUserId.asLong(),claimUserName.asString() ,expireTime.asDate(),claimUserLevel.asInt());
         } catch (JWTVerificationException exception) {
             return null;
         }

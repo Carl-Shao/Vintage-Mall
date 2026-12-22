@@ -1,7 +1,6 @@
 package cn.vintage.user.dao.bo;
 
 import cn.vintage.core.exception.BusinessException;
-import cn.vintage.core.model.Constants;
 import cn.vintage.core.model.ReturnNo;
 import cn.vintage.core.model.dto.UserDto;
 import cn.vintage.core.util.JwtHelper;
@@ -97,7 +96,7 @@ public class User implements Serializable {
         if (status != 0) {
             throw new BusinessException(ReturnNo.AUTH_USER_FORBIDDEN);
         }
-        return jwtHelper.createToken(id, username, role == 1 ? Constants.PLATFORM : id, role, 3600);
+        return jwtHelper.createToken(id, username, role, 3600);
     }
 
     public void updateProfile(String nickname, String avatar, String campusId, UserDto actor) {
@@ -125,7 +124,7 @@ public class User implements Serializable {
     }
 
     private void changeStatus(int status, UserDto admin) {
-        if (!Constants.PLATFORM.equals(admin.getDepartId())) {
+        if (admin.getUserLevel() == null || admin.getUserLevel() != 1) {
             throw new BusinessException(ReturnNo.AUTH_NO_RIGHT);
         }
         this.status = status;
