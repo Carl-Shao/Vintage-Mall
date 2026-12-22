@@ -23,6 +23,9 @@ CREATE TABLE `order_info` (
   `goods_price` bigint NOT NULL COMMENT '单件商品成交价快照(分)',
   `express_fee` bigint NOT NULL DEFAULT '0' COMMENT '运费(分)',
   `total_price` bigint NOT NULL COMMENT '订单应付总额(分)',
+  `tracking_no` varchar(128) DEFAULT NULL COMMENT '快递单号',
+  `handoff_note` varchar(255) DEFAULT NULL COMMENT '面交备注',
+  `payment_id` bigint DEFAULT NULL COMMENT '支付流水ID',
   `message` varchar(255) DEFAULT NULL COMMENT '买家留言',
   `status` smallint NOT NULL DEFAULT '101' COMMENT '101:待付款 201:待发货/待面交 301:待收货 401:已完成 501:已取消 601:已退款',
   `reserved_product_id` bigint GENERATED ALWAYS AS
@@ -64,3 +67,14 @@ CREATE TABLE `review` (
   CONSTRAINT `ck_review_role` CHECK (`reviewer_role` IN (1,2)),
   CONSTRAINT `ck_review_rating` CHECK (`rating` BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='订单双方互评';
+
+DROP TABLE IF EXISTS `order_task`;
+CREATE TABLE `order_task` (
+  `task_key` varchar(96) PRIMARY KEY COMMENT '订单号及任务类型',
+  `kind` varchar(16) NOT NULL,
+  `order_sn` varchar(64) NOT NULL,
+  `product_id` bigint NOT NULL,
+  `due_at` datetime(3) NOT NULL COMMENT '下一次投递时间 UTC',
+  `expires_at` datetime(3) NOT NULL COMMENT '下单支付期限 UTC',
+  KEY `idx_due` (`due_at`, `task_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单跨服务任务，外部确认后删除';

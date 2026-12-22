@@ -15,6 +15,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 		"cn.vintage.payment"})
 @MapperScan("cn.vintage.payment.mapper.generator")
 @EnableFeignClients
+@org.springframework.scheduling.annotation.EnableScheduling
 @EnableDiscoveryClient
 public class PaymentApplication {
 

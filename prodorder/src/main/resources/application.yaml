@@ -1,0 +1,26 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: prodorder-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8850}
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/vintage_prodorder?serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+rocketmq:
+  producer:
+    group: prodorder-events
+  name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+oomall:
+  core:
+    page-size:
+      default: 10
+      max: 100

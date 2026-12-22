@@ -13,6 +13,6 @@ public class RevokeOrderConsumer implements RocketMQListener<OrderEvent> {
     private final OrderStockService stock;
 
     @Override public void onMessage(OrderEvent message) {
-        stock.apply(message, true);
+        stock.revoke(message);
     }
 }

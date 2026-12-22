@@ -45,7 +45,10 @@ public class RefundDao {
             {
                 return null;
             }
-            return cloneObj(alipayRefundPoList.get(0),Refund.class);
+            var po = alipayRefundPoList.get(0);
+            Refund refund = cloneObj(po, Refund.class);
+            if (po.getGmtRefundPay() != null) refund.setRefundStatus(Refund.RefundStatus.REFUND_SUCCESS);
+            return refund;
         }
         catch (Exception e)
         {
@@ -59,6 +62,7 @@ public class RefundDao {
     {
         try{
             AlipayRefundPo alipayRefundPo= cloneObj(refund,AlipayRefundPo.class);
+            if (refund.getGmtRefundPay() != null) alipayRefundPo.setRefundStatus((byte) 0);
             alipayRefundPoMapper.insertSelective(alipayRefundPo);
         }
         catch (Exception e)

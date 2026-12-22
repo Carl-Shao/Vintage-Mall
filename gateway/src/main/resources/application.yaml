@@ -33,6 +33,13 @@ spring:
           filters:
             - StripPrefix=1
 
+        - id: prodorder
+          uri: lb://prodorder-service
+          predicates:
+            - Path=/prodorder/**
+          filters:
+            - StripPrefix=1
+
         - id: goods
           uri: lb://goods-service
           predicates:

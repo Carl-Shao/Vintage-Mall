@@ -10,7 +10,7 @@ import lombok.Setter;
 
 @Getter @Setter
 public class Product {
-    public static final int BANNED = 0, OFFSHELF = 1, ONSHELF = 2, SOLD = 3;
+    public static final int BANNED = 0, OFFSHELF = 1, ONSHELF = 2, SOLD = 3, LOCKED = 4;
     private Long id;
     private Long sellerId;
     private Long categoryId;
@@ -68,13 +68,19 @@ public class Product {
 
     public void ban() { status = BANNED; }
 
-    public void deductQuantity() {
+    public void reserve() {
         if (deleted || status != ONSHELF) throw stateError();
+        status = LOCKED;
+    }
+
+    public void completeSale() {
+        if (status == BANNED || status == SOLD) return;
+        if (status != LOCKED) throw stateError();
         status = SOLD;
     }
 
     public void restoreQuantity() {
-        if (status == SOLD) status = ONSHELF;
+        if (status == LOCKED || status == SOLD) status = ONSHELF;
     }
 
     private BusinessException stateError() {

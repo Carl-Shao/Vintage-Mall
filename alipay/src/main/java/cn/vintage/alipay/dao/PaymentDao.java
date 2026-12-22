@@ -25,6 +25,7 @@ public class PaymentDao {
         try
         {
             AlipayPaymentPo alipayPaymentPo= cloneObj(payment,AlipayPaymentPo.class);
+            alipayPaymentPo.setTradeStatus(payment.getTradeStatus().getCode().byteValue());
             alipayPaymentPoMapper.insertSelective(alipayPaymentPo);
             return true;
         }
@@ -47,7 +48,13 @@ public class PaymentDao {
             //一个outTradeNo只可能对应一个AlipayPaymentPo
             if(alipayPaymentPoList.size()!=0)
             {
-                return cloneObj(alipayPaymentPoList.get(0),Payment.class);
+                var po = alipayPaymentPoList.get(0);
+                Payment payment = cloneObj(po, Payment.class);
+                var status = po.getTradeStatus() == null
+                        ? (po.getSendPayDate() == null ? Payment.TradeStatus.WAIT_BUYER_PAY : Payment.TradeStatus.TRADE_SUCCESS)
+                        : Payment.TradeStatus.getStatusByCode(po.getTradeStatus().intValue());
+                payment.setTradeStatus(status);
+                return payment;
             }
             else{
                 //找不到
@@ -65,6 +72,7 @@ public class PaymentDao {
     {
         try{
             AlipayPaymentPo alipayPaymentPo= cloneObj(payment,AlipayPaymentPo.class);
+            alipayPaymentPo.setTradeStatus(payment.getTradeStatus().getCode().byteValue());
             alipayPaymentPoMapper.updateByPrimaryKeySelective(alipayPaymentPo);
         }
         catch (Exception e)

@@ -107,6 +107,8 @@ public class PaymentService {
 
     @Transactional
     public ReturnObject updatePaymentByNotify(PayNotifyDto payNotifyDto, UserDto user) {
+        // 单品订单统一通过渠道查单核实支付结果。
+        if (payNotifyDto.getOutTradeNo() != null && payNotifyDto.getOutTradeNo().startsWith("VM-")) return new ReturnObject(ReturnNo.OK);
         if (PayTrans.NEW.equals(payNotifyDto.getStatus())) {
             return new ReturnObject(ReturnNo.OK);
         }

@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 @FeignClient(name = "alipay-service")
 public interface AliPayService {
+    @PostMapping("/internal/alipay/gateway.do")
+    InternalReturnObject<com.fasterxml.jackson.databind.JsonNode> orderGateway(
+            @org.springframework.web.bind.annotation.RequestParam("method") String method,
+            @org.springframework.web.bind.annotation.RequestParam("biz_content") String content);
+
 
     /**
      * 发起支付交易

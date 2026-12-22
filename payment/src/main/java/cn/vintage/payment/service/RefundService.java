@@ -111,6 +111,7 @@ public class RefundService {
      * 无登录用户，修改人字段不更新。
      */
     public void updateRefundByNotify(String outNo, Byte status, String transNo, Long amount, java.time.LocalDateTime successTime) {
+        if (outNo != null && outNo.startsWith("R-VM-")) return;
         RefundTrans refundTrans = this.refundTransDao.findByOutNo(outNo);
 
         clearFields(refundTrans, "id");

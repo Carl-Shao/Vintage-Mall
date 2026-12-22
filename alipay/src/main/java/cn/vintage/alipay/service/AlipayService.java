@@ -129,7 +129,7 @@ public class AlipayService {
 		// 支付成功回调
 		case 0:
 			// 随机产生支付金额
-			payment.setBuyerPayAmount(payment.getTotalAmount().subtract(new BigDecimal(r.nextInt(2))));
+			payment.setBuyerPayAmount(payment.getOutTradeNo().startsWith("VM-") ? payment.getTotalAmount() : payment.getTotalAmount().subtract(new BigDecimal(r.nextInt(2))));
 			paySuccess(payment);
 			NotifyBody notifyBody1 = new NotifyBody(LocalDateTime.now(), payment.getOutTradeNo(), "TRADE_SUCCESS",
 					null);
@@ -141,7 +141,7 @@ public class AlipayService {
 		// 支付成功不回调
 		case 1:
 			// 随机产生支付金额
-			payment.setBuyerPayAmount(payment.getTotalAmount().subtract(new BigDecimal(r.nextInt(2))));
+			payment.setBuyerPayAmount(payment.getOutTradeNo().startsWith("VM-") ? payment.getTotalAmount() : payment.getTotalAmount().subtract(new BigDecimal(r.nextInt(2))));
 			paySuccess(payment);
 			break;
 		// 支付失败回调
@@ -171,6 +171,7 @@ public class AlipayService {
 		// 如果查询的交易号存在
 		if (payment != null) {
 			PayQueryRetVo payQueryRetVo = cloneObj(payment, PayQueryRetVo.class);
+			payQueryRetVo.setTotalAmount(payment.getTotalAmount().longValueExact());
 			payQueryRetVo.setTradeStatus(payment.getTradeStatus().getDescription());
 			payQueryRetVo.setDefault();
 			return payQueryRetVo;
@@ -222,6 +223,7 @@ public class AlipayService {
 	public RefundRetVo refund(String biz_content) {
 		RefundVo refundVo = (RefundVo) GetJsonInstance.getInstance(biz_content, RefundVo.class);
 		Refund refund = cloneObj(refundVo, Refund.class);
+		refund.setRefundAmount(BigDecimal.valueOf(refundVo.getRefundAmount()));
 
 		// 此订单号是否存在
 		Payment payment = paymentDao.selectPaymentByOutTradeNo(refund.getOutTradeNo());
@@ -305,7 +307,8 @@ public class AlipayService {
 
 		else {
 			RefundQueryRetVo refundQueryRetVo = cloneObj(refund, RefundQueryRetVo.class);
-			refundQueryRetVo.setRefundStatus(refund.getRefundStatus().getDescription());
+			refundQueryRetVo.setRefundAmount(refund.getRefundAmount().longValueExact());
+			refundQueryRetVo.setRefundStatus(refund.getGmtRefundPay() == null ? "REFUND_FAILED" : "REFUND_SUCCESS");
 			refundQueryRetVo.setDefault();
 			return refundQueryRetVo;
 		}

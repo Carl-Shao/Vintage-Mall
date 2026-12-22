@@ -32,6 +32,8 @@ CREATE TABLE `payment_pay_trans` (
   `buyer_id` bigint NOT NULL COMMENT '付款用户ID',
   `channel_id` bigint NOT NULL COMMENT '支付渠道ID',
   `status` tinyint NOT NULL DEFAULT '0' COMMENT '0:未支付 1:已支付 2:已退款 3:失败',
+  `order_sync_at` datetime DEFAULT NULL COMMENT '订单查单或回调的下次执行时间',
+  KEY `idx_order_sync` (`order_sync_at`),
   `time_begin` datetime DEFAULT NULL COMMENT '支付开始时间',
   `time_expire` datetime DEFAULT NULL COMMENT '支付截止时间',
   `success_time` datetime DEFAULT NULL COMMENT '交易成功时间',

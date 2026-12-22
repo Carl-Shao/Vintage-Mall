@@ -26,6 +26,9 @@ class GoodsBehaviorTest {
         Product p = new Product();
         p.setId(8L);
         p.setSellerId(owner.getId());
+        p.setConditionLevel(2);
+        p.setDeliveryType(3);
+        p.setFreightFee(0L);
         p.setStatus(Product.ONSHELF);
         return p;
     }
@@ -37,10 +40,10 @@ class GoodsBehaviorTest {
         assertThrows(BusinessException.class, () -> p.shelf(other, false));
         assertThrows(BusinessException.class, () -> p.delete(other));
         p.shelf(owner, false);
-        assertThrows(BusinessException.class, p::deductQuantity);
+        assertThrows(BusinessException.class, p::reserve);
         p.shelf(owner, true);
-        p.deductQuantity();
-        assertEquals(Product.SOLD, p.getStatus());
+        p.reserve();
+        assertEquals(Product.LOCKED, p.getStatus());
         assertThrows(BusinessException.class, () -> p.shelf(owner, true));
         p.ban();
         p.restoreQuantity();
@@ -72,21 +75,20 @@ class GoodsBehaviorTest {
             return row;
         });
         var service = new OrderStockService(products, events);
-        var sales = new NewOrderConsumer(service);
         var cancels = new RevokeOrderConsumer(service);
         var early = new OrderEvent("cancel-first", 8L);
         cancels.onMessage(early);
-        sales.onMessage(early);
+        assertThrows(BusinessException.class, () -> service.reserve(early));
         assertEquals(Product.ONSHELF, p.getStatus());
         var a = new OrderEvent("A", 8L);
-        sales.onMessage(a);
-        sales.onMessage(a);
-        assertEquals(Product.SOLD, p.getStatus());
+        service.reserve(a);
+        service.reserve(a);
+        assertEquals(Product.LOCKED, p.getStatus());
         cancels.onMessage(a);
         var b = new OrderEvent("B", 8L);
-        sales.onMessage(b);
+        service.reserve(b);
         cancels.onMessage(a);
-        assertEquals(Product.SOLD, p.getStatus());
+        assertEquals(Product.LOCKED, p.getStatus());
     }
 
     @Test void failedMysqlWriteCleansOnlyTheNewMongoDocument() {
