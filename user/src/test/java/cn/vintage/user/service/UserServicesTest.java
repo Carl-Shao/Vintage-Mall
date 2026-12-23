@@ -21,8 +21,8 @@ class UserServicesTest {
     private final UserDao users = mock(UserDao.class);
     private final JwtHelper jwt = new JwtHelper();
     private final UserService accounts = new UserService(users, jwt);
-    private final UserDto actor = new UserDto(7L, "buyer", 7L, 0);
-    private final UserDto admin = new UserDto(1L, "admin", 0L, 1);
+    private final UserDto actor = new UserDto(7L, "buyer", 0);
+    private final UserDto admin = new UserDto(1L, "admin", 1);
 
     @Test
     void accountLifecycleUsesStoredHashAndCorrectTokenClaims() {
@@ -32,7 +32,7 @@ class UserServicesTest {
         ReflectionTestUtils.setField(user, "id", actor.getId());
         when(users.findForUpdate(7L)).thenReturn(user);
         when(users.findByUsername("buyer")).thenReturn(user);
-        assertEquals(7L, jwt.verifyTokenAndGetClaims(accounts.login(new LoginVo("buyer", "old password")).token()).getDepartId());
+        assertEquals(Integer.valueOf(0), jwt.verifyTokenAndGetClaims(accounts.login(new LoginVo("buyer", "old password")).token()).getUserLevel());
         accounts.updateProfile(actor, new UserModVo("Updated", null, null));
         assertEquals("C1", user.getCampusId());
         assertEquals("Updated", user.getNickname());
@@ -46,7 +46,20 @@ class UserServicesTest {
                 () -> accounts.login(new LoginVo("buyer", "new password"))).getErrno());
         accounts.unban(admin, 7L);
         ReflectionTestUtils.setField(user, "role", 1);
-        assertEquals(0L, jwt.verifyTokenAndGetClaims(accounts.login(new LoginVo("buyer", "new password")).token()).getDepartId());
+        assertEquals(Integer.valueOf(1), jwt.verifyTokenAndGetClaims(accounts.login(new LoginVo("buyer", "new password")).token()).getUserLevel());
+    }
+
+    @Test
+    void nonAdminCannotBanOrUnban() {
+        User user = new User("buyer", "old password", "Buyer", "13800000001", "C1");
+        user.attach(users);
+        ReflectionTestUtils.setField(user, "id", actor.getId());
+        when(users.findForUpdate(7L)).thenReturn(user);
+        assertEquals(ReturnNo.AUTH_NO_RIGHT, assertThrows(BusinessException.class,
+                () -> accounts.ban(actor, 7L)).getErrno());
+        assertEquals(ReturnNo.AUTH_NO_RIGHT, assertThrows(BusinessException.class,
+                () -> accounts.unban(actor, 7L)).getErrno());
+        verify(users, never()).save(any());
     }
 
     @Test
@@ -71,6 +84,22 @@ class UserServicesTest {
         service.delete(actor, 8L);
         assertTrue(address.isDeleted());
         verify(dao).save(address);
+    }
+
+    @Test
+    void messageListMapsEntries() {
+        var dao = mock(MessageDao.class);
+        var service = new MessageService(dao, users);
+        var now = java.time.Instant.parse("2026-12-22T10:00:00Z");
+        var message = new Message("m1", 7L, 8L, 9L, "7_8_9", "hi", now);
+        when(dao.retrieveByUserId(7L)).thenReturn(java.util.List.of(message));
+
+        var list = service.list(7L);
+
+        assertEquals(1, list.size());
+        assertEquals("m1", list.get(0).id());
+        assertEquals("hi", list.get(0).content());
+        assertEquals(now, list.get(0).gmtCreate());
     }
 
     @Test

@@ -15,7 +15,7 @@ class OrderLifecycleTest {
     private final Instant now = Instant.parse("2026-12-22T00:00:00Z");
 
     private Order order(int delivery) {
-        var product = new ProductDto(9L, 2L, "教材", 500L, "image", 4, 2, 3, 150L);
+        var product = new ProductDto(9L, 2L, "教材", 500L, "image", 2, 2, 3, 150L);
         var address = new AddressDto(7L, 3L, "校区", "3栋", "张同学", "123");
         return Order.create("VM-test", product, buyer.getId(), new OrderVo(9L, delivery, 7L, "南门", null), address, now);
     }

@@ -1,105 +1,57 @@
 package cn.vintage.core.util;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.RedisTemplate;
 
-import jakarta.annotation.Resource;
+import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.HashSet;
+import java.util.Set;
 
-import java.util.concurrent.TimeUnit;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-@SpringBootTest
-public class RedisUtilTest {
-
-    @Resource
+/**
+ * RedisUtil 中不依赖真实 Redis 的纯逻辑部分（randomizeTimeout）。
+ * bf/bit 等需要真实 Redis 的用例无法在无 infra 环境运行，不在此覆盖。
+ */
+class RedisUtilTest {
     private RedisUtil redisUtil;
-//
-//    private java.lang.reflect.Method randomizeTimeout;
-//
-//    @BeforeEach
-//    public void initializeRandomizeTimeout() throws NoSuchMethodException {
-//        redisUtil = new RedisUtil(new RedisTemplate<>());
-//        randomizeTimeout = redisUtil.getClass().getDeclaredMethod("randomizeTimeout", long.class);
-//        randomizeTimeout.setAccessible(true);
-//    }
-//
-//    /**
-//     * 测试 randomizeTimeout 方法生成的数是否在指定范围内
-//     */
-//    @Test
-//    public void randomizeTimeout1() {
-//        long originalTimeout = 10;
-//        // 样本数
-//        long numSamples = 10000;
-//        Stream.generate(() -> {
-//                    try {
-//                        return randomizeTimeout.invoke(redisUtil, originalTimeout);
-//                    } catch (IllegalAccessException | InvocationTargetException e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                })
-//                .limit(numSamples)
-//                .forEach((timeout) -> {
-//                    assertTrue(originalTimeout <= (long) timeout && (long) timeout < originalTimeout + originalTimeout / 5.0);
-//                });
-//    }
-//
-//    /**
-//     * 测试 randomizeTimeout 方法生成的数是否均匀
-//     */
-//    @Test
-//    public void randomizeTimeout2() {
-//        long originalTimeout = 3600;
-//        // 样本数
-//        long numSamples = 10000;
-//        double upperProbability = 0.2;
-//        Stream.generate(() -> {
-//                    try {
-//                        return randomizeTimeout.invoke(redisUtil, originalTimeout);
-//                    } catch (IllegalAccessException | InvocationTargetException e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                })
-//                .limit(numSamples)
-//                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-//                .values()
-//                .forEach((count) -> {
-//                    assertTrue((double) count / numSamples < upperProbability);
-//                });
-//    }
+    private Method randomizeTimeout;
 
-    //@Test
-    public void setValues(){
-
-        //过滤器名字
-        String bfName="bf006";
-
-        //布隆过滤器判断为【数据存在】 可能数据并不存在，
-        //但是如果判断为【数据不存在】那么数据就一定是不存在的
-
-        // 配置错误率和存储空间
-        // System.err.println(redisUtil.bfReserve(bfName, (float) 0.001, 5000,false));
-        // 添加元素
-        redisUtil.bfAdd(bfName, "abc0009");
-        assertTrue(redisUtil.bfExist(bfName, "abc0009"));
-        System.err.println();
-        // 判断元素是否存在
-        System.err.println(redisUtil.bfExist(bfName, "abc000912"));
-
+    @BeforeEach
+    @SuppressWarnings("unchecked")
+    void setup() throws Exception {
+        redisUtil = new RedisUtil(mock(RedisTemplate.class));
+        randomizeTimeout = RedisUtil.class.getDeclaredMethod("randomizeTimeout", long.class);
+        randomizeTimeout.setAccessible(true);
     }
 
-    //@Test
-    public void testOther(){
-
-        redisUtil.set("aaa","vvv",500);
-        redisUtil.expire("aaa",100, TimeUnit.SECONDS);
-        redisUtil.del("aaa");
-
-        Long res = redisUtil.bitAnd("bc", "binary");
-        System.out.println(res);
-        long count = redisUtil.bitCount("bc", 3, 5);
-        System.out.println("count:"+count);
-
+    private long invoke(long timeout) {
+        try {
+            return (long) randomizeTimeout.invoke(redisUtil, timeout);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new RuntimeException(e);
+        }
     }
 
+    @Test
+    void randomizedTimeoutStaysInRange() {
+        for (int i = 0; i < 1000; i++) {
+            long timeout = invoke(3600L);
+            assertTrue(timeout >= 3600L && timeout < 3600L + 3600L / 5,
+                    "timeout out of range: " + timeout);
+        }
+    }
+
+    @Test
+    void randomizedTimeoutActuallyVaries() {
+        Set<Long> seen = new HashSet<>();
+        for (int i = 0; i < 200; i++) {
+            seen.add(invoke(3600L));
+        }
+        assertTrue(seen.size() > 10, "expected varied timeouts, got " + seen.size());
+    }
 }

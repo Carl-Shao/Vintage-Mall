@@ -1,0 +1,58 @@
+DROP TABLE IF EXISTS payment_refund_trans;
+DROP TABLE IF EXISTS payment_pay_trans;
+DROP TABLE IF EXISTS payment_channel;
+
+CREATE TABLE payment_channel (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  appid VARCHAR(128) NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  sp_mchid VARCHAR(128) NOT NULL,
+  begin_time DATETIME DEFAULT NULL,
+  end_time DATETIME DEFAULT NULL,
+  status TINYINT NOT NULL DEFAULT 0,
+  bean_name VARCHAR(256) NOT NULL,
+  notify_url VARCHAR(256) DEFAULT NULL,
+  creator_id BIGINT DEFAULT NULL,
+  creator_name VARCHAR(128) DEFAULT NULL,
+  modifier_id BIGINT DEFAULT NULL,
+  modifier_name VARCHAR(128) DEFAULT NULL,
+  gmt_create DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  gmt_modified DATETIME DEFAULT NULL
+);
+
+CREATE TABLE payment_pay_trans (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  out_no VARCHAR(128) NOT NULL,
+  trans_no VARCHAR(128) DEFAULT NULL,
+  amount BIGINT NOT NULL,
+  buyer_id BIGINT NOT NULL,
+  channel_id BIGINT NOT NULL,
+  status TINYINT NOT NULL DEFAULT 0,
+  time_begin DATETIME DEFAULT NULL,
+  time_expire DATETIME DEFAULT NULL,
+  success_time DATETIME DEFAULT NULL,
+  creator_id BIGINT DEFAULT NULL,
+  creator_name VARCHAR(128) DEFAULT NULL,
+  modifier_id BIGINT DEFAULT NULL,
+  modifier_name VARCHAR(128) DEFAULT NULL,
+  gmt_create DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  gmt_modified DATETIME DEFAULT NULL,
+  UNIQUE (out_no)
+);
+
+CREATE TABLE payment_refund_trans (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  pay_trans_id BIGINT NOT NULL,
+  out_no VARCHAR(128) NOT NULL,
+  trans_no VARCHAR(128) DEFAULT NULL,
+  amount BIGINT NOT NULL,
+  status TINYINT NOT NULL DEFAULT 0,
+  success_time DATETIME DEFAULT NULL,
+  creator_id BIGINT DEFAULT NULL,
+  creator_name VARCHAR(128) DEFAULT NULL,
+  modifier_id BIGINT DEFAULT NULL,
+  modifier_name VARCHAR(128) DEFAULT NULL,
+  gmt_create DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  gmt_modified DATETIME DEFAULT NULL,
+  UNIQUE (out_no)
+);

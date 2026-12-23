@@ -14,6 +14,9 @@ import java.util.Map;
 @NoArgsConstructor
 public class Payment {
 
+    /** 主键（查出后更新时定位行用） */
+    private Long id;
+
     private Byte tradeStatus;
     /**
      * 商户订单号

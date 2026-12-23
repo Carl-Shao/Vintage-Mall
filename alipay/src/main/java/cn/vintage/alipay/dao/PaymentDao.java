@@ -25,6 +25,9 @@ public class PaymentDao {
         try
         {
             AlipayPaymentPo alipayPaymentPo= cloneObj(payment,AlipayPaymentPo.class);
+            // 金额在 BO 中是 BigDecimal、PO 中是 Long，cloneObj 会静默丢弃，必须显式转换
+            alipayPaymentPo.setTotalAmount(payment.getTotalAmount() == null ? null : payment.getTotalAmount().longValue());
+            alipayPaymentPo.setBuyerPayAmount(payment.getBuyerPayAmount() == null ? null : payment.getBuyerPayAmount().longValue());
             alipayPaymentPo.setTradeStatus(payment.getTradeStatus().getCode().byteValue());
             alipayPaymentPoMapper.insertSelective(alipayPaymentPo);
             return true;
@@ -50,6 +53,8 @@ public class PaymentDao {
             {
                 var po = alipayPaymentPoList.get(0);
                 Payment payment = cloneObj(po, Payment.class);
+                payment.setTotalAmount(po.getTotalAmount() == null ? null : java.math.BigDecimal.valueOf(po.getTotalAmount()));
+                payment.setBuyerPayAmount(po.getBuyerPayAmount() == null ? null : java.math.BigDecimal.valueOf(po.getBuyerPayAmount()));
                 var status = po.getTradeStatus() == null
                         ? (po.getSendPayDate() == null ? Payment.TradeStatus.WAIT_BUYER_PAY : Payment.TradeStatus.TRADE_SUCCESS)
                         : Payment.TradeStatus.getStatusByCode(po.getTradeStatus().intValue());
@@ -72,6 +77,8 @@ public class PaymentDao {
     {
         try{
             AlipayPaymentPo alipayPaymentPo= cloneObj(payment,AlipayPaymentPo.class);
+            alipayPaymentPo.setTotalAmount(payment.getTotalAmount() == null ? null : payment.getTotalAmount().longValue());
+            alipayPaymentPo.setBuyerPayAmount(payment.getBuyerPayAmount() == null ? null : payment.getBuyerPayAmount().longValue());
             alipayPaymentPo.setTradeStatus(payment.getTradeStatus().getCode().byteValue());
             alipayPaymentPoMapper.updateByPrimaryKeySelective(alipayPaymentPo);
         }

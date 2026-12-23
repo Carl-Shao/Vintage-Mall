@@ -54,7 +54,8 @@ class GoodsBehaviorTest {
     @Test void privateEndpointsUseCurrentAuthenticationAnnotations() {
         for (Class<?> controller : List.of(AdminGoodsController.class, ProductController.class)) {
             for (Method method : controller.getDeclaredMethods()) {
-                assertTrue(method.isAnnotationPresent(Audit.class));
+                if (method.isSynthetic()) continue; // JaCoCo 注入的 jacocoInit 等合成方法不算接口方法
+                assertTrue(method.isAnnotationPresent(Audit.class), () -> controller.getSimpleName() + "#" + method.getName());
                 assertTrue(Arrays.stream(method.getParameters()).anyMatch(p -> p.isAnnotationPresent(LoginUser.class)));
                 if (controller == AdminGoodsController.class) assertTrue(method.isAnnotationPresent(RequireAdmin.class));
             }

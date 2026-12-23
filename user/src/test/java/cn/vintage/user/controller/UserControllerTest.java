@@ -2,6 +2,7 @@ package cn.vintage.user.controller;
 
 import cn.vintage.core.aop.AuditAspect;
 import cn.vintage.core.aop.ControllerAspect;
+import cn.vintage.core.aop.RequireAdminAspect;
 import cn.vintage.core.exception.BusinessException;
 import cn.vintage.core.model.ReturnNo;
 import cn.vintage.core.util.JwtHelper;
@@ -42,12 +43,13 @@ class UserControllerTest {
         ReflectionTestUtils.setField(responses, "max_page_size", 100);
         AspectJProxyFactory proxy = new AspectJProxyFactory(controller);
         proxy.addAspect(new AuditAspect());
+        proxy.addAspect(new RequireAdminAspect());
         proxy.addAspect(responses);
         return proxy.getProxy();
     }
 
-    private String token(long departId) {
-        return new JwtHelper().createToken(12L, "buyer", departId, 1, 60);
+    private String token(int userLevel) {
+        return new JwtHelper().createToken(12L, "buyer", userLevel, 60);
     }
 
     @Test
@@ -65,17 +67,17 @@ class UserControllerTest {
     @Test
     void selfUsesTheAuthenticatedUserId() throws Exception {
         mvc.perform(get("/users/self")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/users/self").header("authorization", token(-1L)))
+        mvc.perform(get("/users/self").header("authorization", token(0)))
                 .andExpect(status().isOk());
         verify(users).profile(12L);
     }
 
     @Test
     void onlyPlatformCanReachTheAdminService() throws Exception {
-        mvc.perform(put("/admin/users/8/ban").header("authorization", token(-1L)))
+        mvc.perform(put("/admin/users/8/ban").header("authorization", token(0)))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(users);
-        mvc.perform(get("/admin/users").header("authorization", token(0L))
+        mvc.perform(get("/admin/users").header("authorization", token(1))
                         .param("page", "2").param("pageSize", "5").param("status", "1").param("keyword", "nick"))
                 .andExpect(status().isOk());
         verify(users).list(2, 5, 1, "nick");

@@ -45,7 +45,7 @@ public class Order {
     }
 
     public static Order create(String sn, ProductDto p, Long buyer, OrderVo vo, AddressDto destination, Instant now) {
-        validateProduct(p, vo, buyer, 4);
+        validateProduct(p, vo, buyer, 2);
         Order o = new Order();
         o.orderSn = sn;
         o.buyerId = buyer;

@@ -41,7 +41,7 @@ class UserPersistenceTest {
 
         TransactionSynchronizationManager.initSynchronization();
         try {
-            users.findForUpdate(7L).updateProfile("after", null, null, new UserDto(7L, "user", 7L, 0));
+            users.findForUpdate(7L).updateProfile("after", null, null, new UserDto(7L, "user", 0));
             var saved = ArgumentCaptor.forClass(UserPo.class);
             verify(mapper).saveAndFlush(saved.capture());
             assertEquals("stored-hash", saved.getValue().getPassword());
@@ -94,7 +94,7 @@ class UserPersistenceTest {
         po.setRegionName("校区");
         when(addresses.findByIdAndDeletedFalse(8L)).thenReturn(Optional.of(po));
         var address = dao.findById(8L);
-        var actor = new UserDto(7L, "owner", 7L, 0);
+        var actor = new UserDto(7L, "owner", 0);
         address.setAsDefault(actor);
         address.delete(actor);
         verify(addresses).clearOtherDefaults(7L, 8L, 7L, "owner");
