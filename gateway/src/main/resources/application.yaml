@@ -5,7 +5,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8850
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8850}
     gateway:
       globalcors:
         cors-configurations:

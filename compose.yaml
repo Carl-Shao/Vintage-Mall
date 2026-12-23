@@ -1,0 +1,234 @@
+# Vintage-Mall 一键部署
+# 容器: 7 个业务服务 + MySQL + Redis + MongoDB(副本集) + Nacos + RocketMQ(namesrv/broker)
+# 用法: cp .env.example .env 并改掉里面的密码, 然后 docker-compose up --build -d
+# 前端只连 gateway 的 8090; 业务服务端口不对外暴露, 靠 Nacos 服务发现互找。
+
+x-app-env: &app-env
+  JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m"
+  NACOS_SERVER_ADDR: nacos:8848
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  MYSQL_USERNAME: vintage
+  MYSQL_PASSWORD: "${MYSQL_PASSWORD:?请在 .env 里设置 MYSQL_PASSWORD}"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ""
+  # alipay 没有显式 spring.data.redis 配置, 用标准 Boot 环境变量指定 Redis。
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
+  ROCKETMQ_NAME_SERVER: rocketmq-namesrv:9876
+
+x-app-depends: &app-depends
+  mysql:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  nacos:
+    condition: service_healthy
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?请在 .env 里设置 MYSQL_ROOT_PASSWORD}"
+      # 镜像 entrypoint 会先创建 vintage 账号, 再执行 initdb 脚本;
+      # deploy/mysql/08-grants.sql 再给该账号授予六个业务库的权限。
+      MYSQL_USER: vintage
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?请在 .env 里设置 MYSQL_PASSWORD}"
+    ports:
+      # 3307 已被 campus-study 占用, 这里默认用 3308。
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3308}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/sql/database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+      - ./mysql/sql/user.sql:/docker-entrypoint-initdb.d/02-user.sql:ro
+      - ./mysql/sql/goods.sql:/docker-entrypoint-initdb.d/03-goods.sql:ro
+      - ./mysql/sql/prodorder.sql:/docker-entrypoint-initdb.d/04-prodorder.sql:ro
+      - ./mysql/sql/payment.sql:/docker-entrypoint-initdb.d/05-payment.sql:ro
+      - ./mysql/sql/region.sql:/docker-entrypoint-initdb.d/06-region.sql:ro
+      - ./mysql/sql/alipay.sql:/docker-entrypoint-initdb.d/07-alipay.sql:ro
+      - ./deploy/mysql/08-grants.sql:/docker-entrypoint-initdb.d/08-grants.sql:ro
+      - ./deploy/mysql/09-payment-channel.sql:/docker-entrypoint-initdb.d/09-payment-channel.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      # 6380 已被 campus-study 占用, 这里默认用 6381。
+      - "127.0.0.1:${REDIS_HOST_PORT:-6381}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:${MONGODB_HOST_PORT:-27018}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  mongo-init:
+    image: mongo:7
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./deploy/mongo/init-rs.js:/scripts/init-rs.js:ro
+    entrypoint: ["mongosh", "--host", "mongo", "--port", "27017", "--quiet", "/scripts/init-rs.js"]
+    restart: "no"
+
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    environment:
+      MODE: standalone
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+      JVM_XMN: 128m
+    ports:
+      - "127.0.0.1:${NACOS_HTTP_PORT:-8850}:8848"
+      - "127.0.0.1:${NACOS_GRPC_PORT:-9850}:9848"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.0
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx256m -Xmn64m"
+    ports:
+      - "127.0.0.1:${ROCKETMQ_NAMESRV_PORT:-9876}:9876"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9876"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.0
+    # 命名卷 /home/rocketmq/store 首次挂载为 root 所有，镜像默认用户 rocketmq(3000) 无法写入。
+    user: "0:0"
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_healthy
+    command: sh mqbroker -n rocketmq-namesrv:9876 -c /opt/rocketmq/broker.conf
+    environment:
+      NAMESRV_ADDR: rocketmq-namesrv:9876
+      JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn128m -XX:MaxDirectMemorySize=256m"
+    volumes:
+      - ./deploy/rocketmq/broker.conf:/opt/rocketmq/broker.conf:ro
+      - rocketmq-store:/home/rocketmq/store
+    ports:
+      - "127.0.0.1:${ROCKETMQ_BROKER_PORT:-10911}:10911"
+      - "127.0.0.1:${ROCKETMQ_BROKER_HA_PORT:-10909}:10909"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10911"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  gateway:
+    build:
+      context: .
+      args:
+        MODULE: gateway
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8090}:8090"
+    depends_on:
+      nacos:
+        condition: service_healthy
+
+  user:
+    build:
+      context: .
+      args:
+        MODULE: user
+    environment:
+      <<: *app-env
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/vintage_user?replicaSet=rs0
+      VINTAGE_ADMIN_INITIAL_PASSWORD: "${VINTAGE_ADMIN_INITIAL_PASSWORD:?请在 .env 里设置 VINTAGE_ADMIN_INITIAL_PASSWORD}"
+    depends_on:
+      <<: *app-depends
+      mongo-init:
+        condition: service_completed_successfully
+
+  goods:
+    build:
+      context: .
+      args:
+        MODULE: goods
+    environment:
+      <<: *app-env
+      GOODS_MONGODB_URI: mongodb://mongo:27017/vintage_goods?replicaSet=rs0
+    depends_on:
+      <<: *app-depends
+      mongo-init:
+        condition: service_completed_successfully
+      rocketmq-broker:
+        condition: service_healthy
+
+  prodorder:
+    build:
+      context: .
+      args:
+        MODULE: prodorder
+    environment: *app-env
+    depends_on:
+      <<: *app-depends
+      rocketmq-broker:
+        condition: service_healthy
+
+  payment:
+    build:
+      context: .
+      args:
+        MODULE: payment
+    environment: *app-env
+    depends_on: *app-depends
+
+  region:
+    build:
+      context: .
+      args:
+        MODULE: region
+    environment: *app-env
+    depends_on: *app-depends
+
+  alipay:
+    build:
+      context: .
+      args:
+        MODULE: alipay
+    environment: *app-env
+    depends_on:
+      <<: *app-depends
+      rocketmq-broker:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  redis-data:
+  mongo-data:
+  rocketmq-store:

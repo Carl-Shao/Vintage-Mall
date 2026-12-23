@@ -5,5 +5,5 @@ spring:
     nacos:
       config:
         # 与 gateway/src/main/resources/bootstrap.yaml 保持一致 (本地 Nacos, 非 oomall 的 nacos:8848 Docker 主机名)
-        server-addr: 127.0.0.1:8850
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8850}
         file-extension: yaml
