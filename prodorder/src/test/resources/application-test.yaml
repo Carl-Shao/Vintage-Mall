@@ -1,4 +1,6 @@
 spring:
+  autoconfigure:
+    exclude: org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration
   datasource:
     url: jdbc:h2:mem:vintage_order;MODE=MySQL;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver

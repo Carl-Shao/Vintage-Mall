@@ -22,6 +22,11 @@ public class OrderDao {
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "订单不存在"));
     }
 
+    public Order lockById(Long id) {
+        return orders.findByIdAndDeletedFalse(id).map(this::domain)
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "订单不存在"));
+    }
+
     public void save(Order o, UserDto actor) {
         boolean fresh = o.getId() == null;
         OrderPo po = fresh ? new OrderPo() : orders.getReferenceById(o.getId());

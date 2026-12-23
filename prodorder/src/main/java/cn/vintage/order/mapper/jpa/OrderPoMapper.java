@@ -10,6 +10,9 @@ import java.util.*;
 public interface OrderPoMapper extends JpaRepository<OrderPo, Long> {
     Optional<OrderPo> findByOrderSnAndDeletedFalse(String sn);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<OrderPo> findByIdAndDeletedFalse(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from OrderPo o where o.orderSn=:sn and o.deleted=false")
     Optional<OrderPo> lock(@Param("sn") String sn);
 
