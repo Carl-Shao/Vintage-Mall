@@ -47,6 +47,14 @@ spring:
           filters:
             - StripPrefix=1
 
+        - id: user-ws
+          uri: lb:ws://user-service
+          order: -1
+          predicates:
+            - Path=/user/ws/**
+          filters:
+            - StripPrefix=1
+
         - id: user
           uri: lb://user-service
           predicates:

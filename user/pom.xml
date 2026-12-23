@@ -27,6 +27,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- 站内私信实时推送 (WebSocket, 历史消息仍走 REST) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- VO 参数校验 @NotBlank/@NotNull 等 (oomall shop 同款) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

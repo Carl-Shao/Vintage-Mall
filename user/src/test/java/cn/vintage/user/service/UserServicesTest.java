@@ -11,6 +11,7 @@ import cn.vintage.user.dao.bo.Message;
 import cn.vintage.user.dao.bo.User;
 import cn.vintage.user.dao.openfeign.RegionDao;
 import cn.vintage.user.dao.openfeign.dto.RegionDto;
+import cn.vintage.user.websocket.MessageNotifier;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -89,7 +90,7 @@ class UserServicesTest {
     @Test
     void messageListMapsEntries() {
         var dao = mock(MessageDao.class);
-        var service = new MessageService(dao, users);
+        var service = new MessageService(dao, users, mock(MessageNotifier.class));
         var now = java.time.Instant.parse("2026-12-22T10:00:00Z");
         var message = new Message("m1", 7L, 8L, 9L, "7_8_9", "hi", now);
         when(dao.retrieveByUserId(7L)).thenReturn(java.util.List.of(message));
@@ -105,14 +106,17 @@ class UserServicesTest {
     @Test
     void messagesUseSameSessionInBothDirectionsAndKeepProductsSeparate() {
         var dao = mock(MessageDao.class);
-        var service = new MessageService(dao, users);
+        var notifier = mock(MessageNotifier.class);
+        var service = new MessageService(dao, users, notifier);
         var request = new MessageVo(1L, 3L, "你好");
         when(dao.insert(any())).thenAnswer(inv -> {
             Message m = inv.getArgument(0);
             assertEquals("1_7_3", m.sessionId());
             return new Message("saved", m.senderId(), m.receiverId(), m.productId(), m.sessionId(), m.content(), m.gmtCreate());
         });
-        assertEquals("saved", service.send(actor, request).id());
+        var sent = service.send(actor, request);
+        assertEquals("saved", sent.id());
+        verify(notifier).push(sent);
         verify(users).findById(1L);
         assertEquals("1_7_3", Message.compose(1L, 7L, 3L, "回复").sessionId());
         assertNotEquals("1_7_3", Message.compose(7L, 1L, null, "你好").sessionId());
