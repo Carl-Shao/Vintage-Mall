@@ -1,0 +1,1 @@
+{"name":"vintage-web","type":"module","scripts":{"dev":"vite","mock":"vite --mode mock --open","build":"vite build"},"dependencies":{"vue":"3.5.13","vue-router":"4.5.0","animejs":"3.2.2"},"devDependencies":{"vite":"6.0.7","@vitejs/plugin-vue":"5.2.1"}}

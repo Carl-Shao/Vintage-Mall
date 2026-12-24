@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE `vintage_payment`;
 
 -- payment 服务默认使用 channel_id=1 的有效渠道；本项目的 alipay 是模拟网关，不校验真实商户参数。

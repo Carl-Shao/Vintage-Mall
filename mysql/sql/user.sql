@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE `vintage_user`;
 
 DROP TABLE IF EXISTS `user_address`;

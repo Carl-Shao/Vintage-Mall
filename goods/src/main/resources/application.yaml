@@ -15,6 +15,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none
+  servlet:
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 16MB
   data:
     mongodb:
       uri: ${GOODS_MONGODB_URI:mongodb://localhost:27017/vintage_goods}

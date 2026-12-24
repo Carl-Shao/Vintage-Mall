@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE `vintage_goods`;
 
 DROP TABLE IF EXISTS `browse_record`;

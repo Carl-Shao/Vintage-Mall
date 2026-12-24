@@ -23,6 +23,8 @@ import static cn.vintage.order.mapper.po.OrderTask.Kind.*;
 @Service
 @RequiredArgsConstructor
 public class OrderService {
+    private static final int PRODUCT_LOCKED = 4;
+
     private final OrderDao orders;
     private final GoodsDao goods;
     private final UserDao users;
@@ -46,7 +48,7 @@ public class OrderService {
             ProductDto locked = check(goods.lock(vo.productId(), sn));
             if (!before.price().equals(locked.price()) || before.freightFee() != locked.freightFee()
                     || !before.sellerId().equals(locked.sellerId())) throw invalid("商品信息已变更，请重新下单");
-            Order order = Order.create(sn, locked, buyer.getId(), vo, address, now);
+            Order order = Order.create(sn, locked, buyer.getId(), vo, address, now, PRODUCT_LOCKED);
             orders.save(order, buyer);
             enqueue(TIMEOUT, order);
             tasks.delete(held);

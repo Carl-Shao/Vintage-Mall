@@ -75,7 +75,9 @@ class OrderServiceMoreTest {
     }
 
     private void mockGuardAndLock(ProductDto product) {
-        when(goods.lock(eq(9L), anyString())).thenReturn(new InternalReturnObject<>(product));
+        var locked = new ProductDto(product.id(), product.sellerId(), product.title(), product.price(),
+                product.coverImage(), 4, product.conditionLevel(), product.deliveryType(), product.freightFee());
+        when(goods.lock(eq(9L), anyString())).thenReturn(new InternalReturnObject<>(locked));
         when(tasks.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
         var guard = new OrderTask(OrderTask.Kind.GUARD, "VM-x", 9L, Instant.now(), Instant.now().plusSeconds(900));
         when(tasks.lock(anyString())).thenReturn(java.util.Optional.of(guard));

@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE `vintage_prodorder`;
 
 DROP TABLE IF EXISTS `review`;

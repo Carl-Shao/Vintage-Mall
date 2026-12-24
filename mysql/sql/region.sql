@@ -2,6 +2,7 @@
 -- 全量行政区划数据 (约 68 万行 / 150MB) 不入仓库: 需要时在 vintage_region 库执行
 --   unzip -p oomall-2022/mysql/sql/region.zip region.sql | mysql vintage_region
 -- 下方仅保留原精简版的校园区域种子 (已补齐新列默认值), 供 C2C 校园交易场景使用。
+SET NAMES utf8mb4;
 USE `vintage_region`;
 
 DROP TABLE IF EXISTS `region_region`;

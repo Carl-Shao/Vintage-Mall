@@ -11,7 +11,7 @@ SQL_DIR="${SCRIPT_DIR}/sql"
 
 for file in database.sql user.sql goods.sql prodorder.sql payment.sql region.sql; do
   echo "Importing ${file}..."
-  mysql -h "${MYSQL_HOST}" -P "${MYSQL_PORT}" -u "${MYSQL_USER}" -p"${MYSQL_PASSWORD}" < "${SQL_DIR}/${file}"
+  mysql --default-character-set=utf8mb4 -h "${MYSQL_HOST}" -P "${MYSQL_PORT}" -u "${MYSQL_USER}" -p"${MYSQL_PASSWORD}" < "${SQL_DIR}/${file}"
 done
 
 echo "All vintage-mall databases and tables initialized successfully."

@@ -57,12 +57,17 @@ class OrderServiceTest {
         verify(tasks, never()).saveAndFlush(any());
     }
 
+    private ProductDto lockedProduct() {
+        return new ProductDto(9L, 2L, "教材", 500L, "image", 4, 2, 3, 150L);
+    }
+
     @Test
     @SuppressWarnings("unchecked")
     void createLocksProductRevalidatesAndEnqueuesTimeout() {
         var product = product();
+        var locked = lockedProduct();
         when(goods.find(9L)).thenReturn(new InternalReturnObject<>(product));
-        when(goods.lock(eq(9L), anyString())).thenReturn(new InternalReturnObject<>(product));
+        when(goods.lock(eq(9L), anyString())).thenReturn(new InternalReturnObject<>(locked));
         when(tasks.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
         var guard = new OrderTask(OrderTask.Kind.GUARD, "VM-x", 9L, Instant.now(), Instant.now().plusSeconds(900));
         when(tasks.lock(anyString())).thenReturn(Optional.of(guard));
@@ -80,6 +85,26 @@ class OrderServiceTest {
         verify(tasks, times(1)).save(kinds.capture());
         assertTrue(kinds.getAllValues().stream().anyMatch(t -> t.getKind() == OrderTask.Kind.TIMEOUT));
         verify(tasks).delete(guard);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createStillRejectsOnSaleProductReturnedAfterLock() {
+        var product = product();
+        when(goods.find(9L)).thenReturn(new InternalReturnObject<>(product));
+        when(goods.lock(eq(9L), anyString())).thenReturn(new InternalReturnObject<>(product));
+        when(tasks.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
+        var guard = new OrderTask(OrderTask.Kind.GUARD, "VM-x", 9L, Instant.now(), Instant.now().plusSeconds(900));
+        when(tasks.lock(anyString())).thenReturn(Optional.of(guard));
+        when(tx.execute(any())).thenAnswer(inv -> {
+            TransactionCallback<?> callback = inv.getArgument(0);
+            return callback.doInTransaction(mock(TransactionStatus.class));
+        });
+
+        var ex = assertThrows(BusinessException.class,
+                () -> service.create(new OrderVo(9L, 1, null, "南门", null), buyer));
+        assertEquals(ReturnNo.STATENOTALLOW, ex.getErrno());
+        verify(orders, never()).save(any(Order.class), any());
     }
 
     @Test
